@@ -15,7 +15,9 @@ All four have the same interface: `fit` learns from labeled queries, `build` ind
 
 Each entry summarizes one numbered experiment or diagnostic from the original dashboard. The four histories document changes, failed attempts and corrections. Scores in these notes come from development experiments. See the [results](../results/tables.zh.md) for the final evaluation.
 
-[Agent A（86 条）](A/iterations.zh.md) · [Agent B（96 条）](B/iterations.zh.md) · [Agent C（225 条）](C/iterations.zh.md) · [Agent D（109 条）](D/iterations.zh.md)
+**English**　[Agent A (86)](A/iterations.md) · [Agent B (96)](B/iterations.md) · [Agent C (225)](C/iterations.md) · [Agent D (109)](D/iterations.md)
+
+**中文**　[Agent A（86 条）](A/iterations.zh.md) · [Agent B（96 条）](B/iterations.zh.md) · [Agent C（225 条）](C/iterations.zh.md) · [Agent D（109 条）](D/iterations.zh.md)
 
 ## Side by side
 

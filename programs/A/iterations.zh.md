@@ -2,7 +2,7 @@
 
 在段落里出现频率相近的 *long* 和 *cost*，在答案里出现的机会差了好几倍。A 已经做完两轮排序，直到 **T66** 才回头改了最早那一步，重新给每个查询词定价。
 
-[算法简介](README.md) · [最终源码](program/) · [完整成绩](../../results/tables.zh.md) · [其他三个 agent](../README.md)
+[English](iterations.md) · [算法简介](README.md) · [最终源码](program/) · [完整成绩](../../results/tables.zh.md) · [其他三个 agent](../README.md)
 
 **怎么看这些数字？** A 起初用内部开发集做对照，从 T5 起另留训练题调参。文中“得分”指 MRR@10，越高说明第一个标注答案排得越靠前。各轮用的问题、语料和候选数量会变，分数只在同一组对照里比较。
 
