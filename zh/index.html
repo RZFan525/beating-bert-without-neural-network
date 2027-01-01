@@ -19,10 +19,10 @@
   <link rel="alternate" hreflang="en" href="https://rzfan525.github.io/beating-bert-without-neural-network/">
   <link rel="alternate" hreflang="zh-CN" href="https://rzfan525.github.io/beating-bert-without-neural-network/zh/">
   <link rel="alternate" hreflang="x-default" href="https://rzfan525.github.io/beating-bert-without-neural-network/">
-  <link rel="icon" href="../assets/mark.svg?v=4c6687a04d" type="image/svg+xml">
+  <link rel="icon" href="../assets/mark.svg?v=f486c8b58b" type="image/svg+xml">
   <script>try{const t=localStorage.getItem('bert-theme');document.documentElement.dataset.theme=t==='light'||t==='dark'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
-  <link rel="stylesheet" href="../assets/blog.css?v=4c6687a04d">
-  <script defer src="../assets/blog.js?v=4c6687a04d"></script>
+  <link rel="stylesheet" href="../assets/blog.css?v=f486c8b58b">
+  <script defer src="../assets/blog.js?v=f486c8b58b"></script>
 </head>
 <body id="top">
 <a class="skip" href="#article">跳到正文</a>
@@ -50,7 +50,7 @@
     </nav>
     <nav class="languages" aria-label="语言">
       <span lang="zh-CN" aria-current="page">中文</span>
-      <a href="../?v=4c6687a04d" target="_self" lang="en" hreflang="en">EN</a>
+      <a href="../?v=f486c8b58b" target="_self" lang="en" hreflang="en">EN</a>
     </nav>
   </div>
   <div class="progress" aria-hidden="true"></div>
@@ -146,7 +146,7 @@
 <p>先说一个有点扫兴的细节。刚才那道题，满分 1 分，最后只得了 <strong>1/8 分</strong>。</p>
 <p>MS MARCO 的计分程序会从上往下找第一段被标为相关的文字。排第一得 1 分，排第二得 1/2 分，排第八得 1/8 分，前十都没找到就得零分。把所有问题的得分平均一下，就是 MRR@10。</p>
 <p>在训练集和开发集环境中迭代好，agent正式交卷时，我把四个 agent 的最终算法都锁定，再去用全部 502,939 条训练查询重新训练各自的程序，再拿出 MS MARCO 官方测试集的 6,980 道题去测试，这些题目agent没有见过。</p>
-<picture><source media="(max-width: 545px)" srcset="../figures/overview-small.zh.svg?v=4c6687a04d" width="392" height="666"><img src="../figures/overview.zh.svg?v=4c6687a04d" width="652" height="666" alt="按 MS MARCO MRR@10 排序，C 得到 0.370，实测 BERT Large 为 0.369，BERT Base 为 0.349。BEIR-13 平均 Recall@100 分别为 0.633、0.654、0.652，四个 agent 中 B 最高，为 0.669。"></picture>
+<picture><source media="(max-width: 545px)" srcset="../figures/overview-small.zh.svg?v=f486c8b58b" width="392" height="666"><img src="../figures/overview.zh.svg?v=f486c8b58b" width="652" height="666" alt="按 MS MARCO MRR@10 排序，C 得到 0.370，实测 BERT Large 为 0.369，BERT Base 为 0.349。BEIR-13 平均 Recall@100 分别为 0.633、0.654、0.652，四个 agent 中 B 最高，为 0.669。"></picture>
 <p class="caption">左边看第一条被标为相关的结果排得有多靠前。右边看 Recall@100。假如一道题有 10 篇相关文档，前 100 条结果里找到了 7 篇，这道题就得 0.7 分。我们先在每个数据集内取平均，再对 <a href="https://arxiv.org/abs/2104.08663" target="_blank" rel="noopener noreferrer">BEIR</a> 的 13 个数据集等权平均。两列都越高越好，分数只在同一列里比。</p>
 <p>看到这个结果，我最先想问的是，BM25 要是好好调一下，能追上来多少？</p>
 <p>我们真调了。试了 255 组参数，BM25 从 0.182 涨到 0.192。再让它从搜出来的前几篇里挑点词，带回去重搜一遍，这个办法叫 RM3。又试了 80 组，最后是 0.191。四个 agent 里，分数最低的 A 也有 0.342。</p>
@@ -155,7 +155,6 @@
 <p class="caption">ANCE 用的是 RoBERTa-base。我们用 <a href="https://arxiv.org/pdf/1901.04085" target="_blank" rel="noopener noreferrer">BERT Base 和 Large</a> 的公开权重，给默认 BM25 的前 1,000 条重新排序。原论文用的是 MS MARCO 官方提供的候选段落。<a href="https://castorini.github.io/pyserini/2cr/msmarco-v1-passage.html" target="_blank" rel="noopener noreferrer">SPLADE-v3</a> 和 <a href="https://arxiv.org/pdf/2310.08319" target="_blank" rel="noopener noreferrer">RankLLaMA-13B</a> 引用公开成绩。RankLLaMA 也做了重排。它的 BEIR-13 Recall@100 没有可用的公开分数，图里用「—」表示。</p>
 <p>顺着 C 那行往右看。换了一批文档，改看前 100 条能找回多少相关文档，C 从四组里的第一变成了最后一名。这回 B 最高，0.669，超过了两个 BERT。</p>
 <p>这次每个程序都可以读新文档、重建索引，但不给新的标注，也不重新训练。13 个数据集上，四个程序的平均分都超过了 BM25 和 ANCE，也都输给了 BGE-base。只有一个数据集，四个程序全赢了 BGE-base。</p>
-<p>我去看了眼那个数据集，叫 Touché。第一名是 D（0.593）。有意思的是，连没调过参数的 BM25（0.583）也赢了 A、B 和 C。</p>
 <details id="scores"><summary>查看完整成绩，包括 TREC DL 和 13 个 BEIR 数据集</summary><p>十一个系统由我们用同一套流程实测。标 † 的两个系统引用公开成绩。粗体表示同一列中最高的实测分数，破折号表示所引来源中没有对应结果。分数保留三位小数，比较时用未舍入的分数。BM25+RM3 也调过参数。</p>
 <p>MS MARCO 用官方开发集。DL19 和 DL20 分别是 TREC Deep Learning 2019、2020 的段落任务。R 代表 Recall，BEIR-13 对 13 个数据集等权平均。</p>
 <h3>主要成绩</h3><div class="table-view" role="region" aria-label="主要成绩" tabindex="0"><table>
