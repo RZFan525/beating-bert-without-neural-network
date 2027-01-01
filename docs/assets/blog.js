@@ -1,91 +1,184 @@
 (() => {
   const root = document.documentElement;
-  const theme = document.querySelector("#theme");
-  const toc = document.querySelector(".toc");
-  const narrow = matchMedia("(max-width: 1000px)");
-  const scores = document.querySelector("#scores");
-  const header = document.querySelector(".bar");
-  const progress = document.querySelector("#progress");
-  const alternate = document.querySelector(".languages a:not([aria-current])");
-  const links = [...toc.querySelectorAll("nav a")];
-  const sections = links.map(a => document.querySelector(a.hash));
+  const $ = selector => document.querySelector(selector);
+  const article = $("#article");
+  const toc = $(".contents ol");
+  const entries = [...toc.querySelectorAll("a")];
+  const heads = entries.map(a => document.getElementById(a.hash.slice(1)));
+  const toggle = [...document.querySelectorAll("a[hreflang]")];
+  const scores = $("#scores");
+  const theme = $("#theme");
+  const heading = $(".heading");
+  const query = new URLSearchParams(location.search).get("lang");
 
-  theme.hidden = false;
-  theme.onclick = () => {
-    const dark = getComputedStyle(root).colorScheme === "dark";
-    root.dataset.theme = dark ? "light" : "dark";
-    try { localStorage.setItem("bert-theme", root.dataset.theme); } catch {}
-  };
-  toc.open = !narrow.matches;
-  narrow.addEventListener("change", () => { toc.open = !narrow.matches; });
-  toc.addEventListener("click", event => {
-    if (narrow.matches && event.target.closest("a")) toc.open = false;
-  });
-
-  // Keep a direct link to the results usable, including after switching languages.
-  function restoreTable() {
-    if (location.hash !== "#scores") return;
-    scores.open = true;
-    requestAnimationFrame(() => scores.scrollIntoView());
-  }
-  restoreTable();
-  window.addEventListener("hashchange", restoreTable);
   if (location.protocol === "file:") {
-    for (const link of document.querySelectorAll(".languages a")) link.href += "index.html";
+    for (const a of toggle) a.href += "index.html";
   }
+  if (['en', 'zh'].includes(query) && root.dataset.article !== query) {
+    location.replace(toggle[0].href + location.hash);
+    return;
+  }
+  theme.hidden = false;
+  const system = matchMedia("(prefers-color-scheme: dark)");
+  let chosen = root.dataset.theme;
+  function updateTheme() {
+    root.dataset.theme = chosen || (system.matches ? "dark" : "light");
+  }
+  updateTheme();
+  system.addEventListener("change", updateTheme);
+  theme.onclick = () => {
+    chosen = root.dataset.theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem("bert-theme", chosen); } catch {}
+    updateTheme();
+  };
 
-  let scheduled = false;
-  function syncReadingPosition() {
-    scheduled = false;
-    const height = header.offsetHeight + 58;
-    const total = Math.max(1, root.scrollHeight - innerHeight);
-    const ratio = Math.min(1, Math.max(0, scrollY / total));
-    progress.style.transform = "scaleX(" + ratio + ")";
-    let current = -1;
-    sections.forEach((s, i) => {
-      if (s.getBoundingClientRect().top <= height) current = i;
-    });
-    if (ratio > .999) current = sections.length - 1;
-    links.forEach((a, i) => {
-      if (i === current) a.setAttribute("aria-current", "location");
-      else a.removeAttribute("aria-current");
-    });
-    const table = scores.getBoundingClientRect();
-    const inTable = scores.open && table.top < height && table.bottom > height;
-    toc.parentElement.classList.toggle("outside-tables",
-      !scores.open || table.top > innerHeight || table.bottom < header.offsetHeight);
-    const target = inTable ? "scores" : sections[current]?.id;
-    alternate.hash = target || "";
+  function followFragment() {
+    if (location.hash === "#scores") scores.open = true;
+    if (location.hash === "#zh" && root.dataset.article === "en") location.replace(toggle[0].href);
+    if (location.hash === "#en" && root.dataset.article === "zh") location.replace(toggle[0].href);
   }
-  function update() {
-    if (!scheduled) requestAnimationFrame(syncReadingPosition);
-    scheduled = true;
-  }
-  window.addEventListener("scroll", update, {passive: true});
-  window.addEventListener("resize", update);
-  window.addEventListener("load", update);
-  scores.addEventListener("toggle", update);
-  syncReadingPosition();
+  followFragment();
+  window.addEventListener("hashchange", followFragment);
 
-  const copy = document.querySelector("#copy");
-  const citation = document.querySelector(".language-bibtex");
-  const original = copy.textContent;
-  let reset;
+  // Keep the active entry in view when a long outline scrolls independently.
+  let queued = false;
+  let last = -1;
+  function reading() {
+    queued = false;
+    const deep = heading.getBoundingClientRect().bottom < 0;
+    root.classList.toggle("reading", deep);
+    const region = scores.getBoundingClientRect();
+    const viewing = scores.open && region.bottom > 0 && region.top < innerHeight;
+    root.classList.toggle("tables-visible", viewing);
+    let at = -1;
+    heads.forEach((h, i) => { if (h.getBoundingClientRect().top <= 68) at = i; });
+    if (scrollY > 0 && scrollY + innerHeight >= root.scrollHeight - 2) at = heads.length - 1;
+    if (at !== last) {
+      entries[last]?.removeAttribute("aria-current");
+      const link = entries[at];
+      if (link) {
+        link.setAttribute("aria-current", "location");
+        if (toc.scrollHeight > toc.clientHeight) {
+          const item = link.getBoundingClientRect();
+          const bounds = toc.getBoundingClientRect();
+          if (item.top < bounds.top || item.bottom > bounds.bottom) {
+            toc.scrollTop += item.top - bounds.top - toc.clientHeight / 3;
+          }
+        }
+      } else toc.scrollTop = 0;
+      last = at;
+    }
+    const target = viewing && region.top <= 68 ? "scores" : (heads[at]?.id || (deep ? "article" : ""));
+    for (const a of toggle) if (a.hash.slice(1) !== target) a.hash = target;
+  }
+  function schedule() {
+    if (!queued) requestAnimationFrame(reading);
+    queued = true;
+  }
+  reading();
+  window.addEventListener("scroll", schedule, {passive:true});
+  window.addEventListener("resize", schedule);
+  window.addEventListener("load", schedule);
+  scores.addEventListener("toggle", schedule);
+
+  const copy = $("#copy");
+  const citation = $(".language-bibtex");
+  const initial = copy.textContent;
+  let timer;
   copy.hidden = false;
-  copy.setAttribute("aria-live", "polite");
+  copy.setAttribute("aria-live","polite");
   copy.onclick = async () => {
     try {
       await navigator.clipboard.writeText(citation.textContent.trim());
       copy.textContent = copy.dataset.copied;
     } catch {
+      const selected = window.getSelection();
       const range = document.createRange();
       range.selectNodeContents(citation);
-      const selection = window.getSelection();
-      selection.removeAllRanges();
-      selection.addRange(range);
+      selected.removeAllRanges();
+      selected.addRange(range);
       copy.textContent = root.lang === "en" ? "Selected" : "已选中";
     }
-    clearTimeout(reset);
-    reset = setTimeout(() => { copy.textContent = original; }, 2200);
+    clearTimeout(timer);
+    timer = setTimeout(() => { copy.textContent = initial; }, 1800);
   };
+
+  const viewer = $("#viewer");
+  const finder = $("#finder");
+  if (!viewer.showModal || !finder.showModal) return;
+  const photo = viewer.querySelector("img");
+  for (const image of article.querySelectorAll("img")) {
+    image.tabIndex = 0;
+    image.setAttribute("role", "button");
+    image.setAttribute("aria-haspopup", "dialog");
+    image.onclick = () => {
+      photo.src = image.src;
+      photo.alt = image.alt;
+      viewer.showModal();
+    };
+    image.onkeydown = e => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        image.click();
+      }
+    };
+  }
+  viewer.onclick = () => viewer.close();
+
+  const find = $("#find");
+  const input = $("#finder input");
+  const matches = $(".matches");
+  const items = [];
+  let title = $("h1").textContent;
+  for (const node of article.querySelectorAll(":scope > :is(h2,h3,p,blockquote), :scope > ol > li, :scope > ul > li")) {
+    const isHeading = /^H[23]$/.test(node.tagName);
+    const text = node.textContent.trim().replace(/#$/, "");
+    if (isHeading) title = text;
+    if (text) items.push({node, title, text, isHeading});
+  }
+  function results() {
+    matches.replaceChildren();
+    const word = input.value.toLowerCase().trim();
+    let count = 0;
+    items.forEach(({node, title, text, isHeading}, index) => {
+      if (count >= 40 || (!word && !isHeading)) return;
+      const i = text.toLowerCase().indexOf(word);
+      if (i < 0) return;
+      node.id ||= "line-" + index;
+      const link = document.createElement("a");
+      link.href = "#" + node.id;
+      const heading = document.createElement("b");
+      heading.textContent = title;
+      link.append(heading);
+      if (!isHeading) {
+        const start = Math.max(0,i-34), end = i+word.length+80;
+        link.append((start ? "…" : "") + text.slice(start,end) + (end < text.length ? "…" : ""));
+      }
+      link.onclick = () => finder.close();
+      matches.append(link);
+      count++;
+    });
+    if (!count) {
+      const p = document.createElement("p");
+      p.textContent = matches.dataset.none;
+      matches.append(p);
+    }
+    matches.scrollTop = 0;
+  }
+  find.hidden = false;
+  find.onclick = () => { input.value = ""; results(); finder.showModal(); input.focus(); };
+  finder.onclick = e => { if (e.target === finder) finder.close(); };
+  input.oninput = results;
+  input.onkeydown = e => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      matches.querySelector("a")?.click();
+    }
+  };
+  document.addEventListener("keydown", e => {
+    if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey && !$("dialog[open]")) {
+      e.preventDefault();
+      find.click();
+    }
+  });
 })();

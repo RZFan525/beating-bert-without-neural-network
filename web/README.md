@@ -1,23 +1,21 @@
-# Editing the bilingual article
+# Editing the bilingual post
 
-Edit [post.md](../post.md) and [post.zh.md](../post.zh.md). The two pages use the same section anchors so readers can switch languages within a section. Keep the heading order aligned. The full tables come from [the results directory](../results/) and the score comparison at the top reads the measured and published CSV files there.
+The English and Chinese articles come from [post.md](../post.md) and [post.zh.md](../post.zh.md). Their shared heading anchors let a reader switch languages within a section. The outline uses the headings from each article. The figures live under [docs/figures](../docs/figures/) and both result tables come from [results](../results/).
 
-The renderer uses Python 3 and markdown-it-py. Run these commands at the repository root.
+## Build and preview
+
+Use Python 3 in the repository root.
 
 ```sh
 python3 -m pip install markdown-it-py==3.0.0
 python3 web/build.py
-python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [the English page](http://127.0.0.1:8000/) and [the Chinese page](http://127.0.0.1:8000/zh/). The site is static. Its styles, scripts and figures live in [docs](../docs/). Edit [the template](layout.html) for shared layout changes, then rebuild both pages.
+Check [the homepage](http://127.0.0.1:8000/) and [the Chinese page](http://127.0.0.1:8000/zh/). The template is in [layout.html](layout.html). The stylesheet, icons and behavior live under [docs/assets](../docs/assets/).
 
 ## Publishing
 
-Commit the Markdown and updated output together on the repository's main branch. GitHub Pages can serve the contents of `docs/` directly. To update the dedicated `gh-pages` branch from the committed site, run the following command from the repository root.
+The GitHub Pages source is the root of the main branch. Keep the root `.nojekyll` file, `index.html` and `zh/index.html` in the commit along with the updated sources and `docs/` output. After pushing, verify that both live URLs show the article, including the opening paragraph and outline.
 
-```sh
-git subtree push --prefix docs origin gh-pages
-```
-
-The publishing branch contains the website only. If the site is set to publish from `main /docs` instead, pushing the updated main branch is sufficient.
+The build also generates a standalone site inside `docs/`. It can be deployed independently. To refresh the copy on the dedicated branch after committing, run `git subtree push --prefix docs origin gh-pages`.

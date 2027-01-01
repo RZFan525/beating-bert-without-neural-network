@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="en" data-article="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beating BERT without Neural Network</title>
+  <meta name="author" content="Run-Ze Fan">
+  <meta name="description" content="Four coding agents built search engines for 8.84 million passages without neural networks. The best scored 0.370 MRR@10 on MS MARCO. Here’s how they did it.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Beating BERT without Neural Network">
+  <meta property="og:description" content="Four coding agents built search engines for 8.84 million passages without neural networks. The best scored 0.370 MRR@10 on MS MARCO. Here’s how they did it.">
+  <meta property="og:url" content="https://rzfan525.github.io/beating-bert-without-neural-network/">
+  <meta name="citation_title" content="Beating BERT without Neural Network">
+  <meta name="citation_author" content="Fan, Run-Ze">
+  <meta name="citation_publication_date" content="2026">
+  <meta name="citation_public_url" content="https://rzfan525.github.io/beating-bert-without-neural-network/">
+  <link rel="canonical" href="https://rzfan525.github.io/beating-bert-without-neural-network/">
+  <link rel="alternate" hreflang="en" href="https://rzfan525.github.io/beating-bert-without-neural-network/">
+  <link rel="alternate" hreflang="zh-CN" href="https://rzfan525.github.io/beating-bert-without-neural-network/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://rzfan525.github.io/beating-bert-without-neural-network/">
+  <link rel="icon" href="./docs/assets/mark.svg" type="image/svg+xml">
+  <script>try{const t=localStorage.getItem('bert-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
+  <link rel="stylesheet" href="./docs/assets/blog.css?v=56dba6a0c8">
+  <script defer src="./docs/assets/blog.js?v=56dba6a0c8"></script>
+</head>
+<body id="top">
+<a class="skip" href="#article">Skip to article</a>
+<header class="mast">
+  <a class="brand" href="https://rzfan525.github.io/">Run-Ze Fan's blog</a>
+  <nav class="icons" aria-label="Blog navigation">
+    <a href="https://github.com/RZFan525/beating-bert-without-neural-network" aria-label="Code and experiments on GitHub" title="Code and experiments on GitHub">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="4" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 12.5h4"/></svg>
+    </a>
+    <a href="#citation" aria-label="Cite this post" title="Cite this post">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8H4a1 1 0 0 0-1 1v7.3L12.5 21a1.6 1.6 0 0 0 2.1 0l6.3-6.5a1.7 1.7 0 0 0 0-2.2Z"/><circle cx="7.7" cy="8.2" r="1.15"/></svg>
+    </a>
+    <a href="https://rzfan525.github.io/" aria-label="About Run-Ze Fan" title="About Run-Ze Fan">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.6-7.5 14.4-7.5 15 0"/></svg>
+    </a>
+    <button type="button" id="find" aria-label="Search this post" title="Search this post (/)" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.3"/><path d="m16 16 5 5"/></svg>
+    </button>
+    <button type="button" id="theme" aria-label="Toggle light and dark modes" title="Toggle light and dark modes" hidden>
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14a9 9 0 0 1-10.9-11A9 9 0 1 0 20.8 14Z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>
+    </button>
+  </nav>
+</header>
+<main>
+  <header class="heading">
+    <h1>Beating BERT without Neural Network</h1>
+    <a class="language" href="./zh/" lang="zh-CN" hreflang="zh-CN">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5.5h13M8.5 2.5v3m3.5.5c-1 5.4-4 8.3-9 11.6M5.3 8.5c1.3 3 3.6 5.1 6.4 6.8M13 21l4.5-11 4.5 11m-7.5-3.5h6"/></svg>中文
+    </a>
+    <div class="meta"><time datetime="2026-12-31">2026.12.31</time><a href="#search">IR</a><span>14 min read</span></div>
+  </header>
+  <nav class="contents" aria-label="Contents">
+    <div class="contents-head">
+      <h2>Contents</h2>
+      <a class="jump" href="#article">Skip to text ↓</a>
+      <a class="other" href="./zh/" hreflang="zh-CN" lang="zh-CN">中文</a>
+    </div>
+    <ol><li class="level-2"><a href="#search">Heuristic Learning for Search</a></li>
+<li class="level-2"><a href="#results">How far did the agents get?</a></li>
+<li class="level-2"><a href="#methods">What did each agent come up with?</a></li>
+<li class="level-3"><a href="#agent-a">A replaced the IDF in BM25</a></li>
+<li class="level-3"><a href="#agent-b">B guessed the answer from the question, then tried it in reverse</a></li>
+<li class="level-3"><a href="#agent-c">C searched for exact and related terms, then aligned them word by word</a></li>
+<li class="level-3"><a href="#agent-d">D classified the question, then searched again with two sets of new terms</a></li>
+<li class="level-2"><a href="#acknowledgments">Acknowledgments</a></li>
+<li class="level-2"><a href="#citation">Citation</a></li>
+<li class="level-2"><a href="#appendix">Appendix</a></li>
+<li class="level-3"><a href="#environment">1. Environment and Prompts</a></li>
+<li class="level-3"><a href="#code">2. Code</a></li>
+<li class="level-3"><a href="#verify">3. Verify the scores on a laptop</a></li>
+<li class="level-3"><a href="#history">4. How did each agent improve its algorithm, one experiment at a time?</a></li></ol>
+  </nav>
+  <article id="article" tabindex="-1">
+<p>Jiayi Weng’s blog post <a href="https://trinkle23897.github.io/beating-neural-nets/">Beating Neural Nets with Code</a> kicked off a wave of interest in Heuristic Learning. Most of the excitement seemed to be in computer vision and robotics. I work in NLP, so I had a question. Could a frontier model write a program that beats BERT, the reigning champ of the pre-LLM era, without using neural networks or gradient descent?</p>
+<img class="sketch" src="./docs/figures/race.svg" width="680" height="278" alt="A program races BERT to the finish line.">
+<p>The first thing that came to mind was BM25. If one simple formula could dominate information retrieval for that many years, search seemed like a pretty good place to look for a heuristic that could beat BERT.</p>
+<p>Sure enough, 35 hours into a run of Claude Code with Opus 5.6, I had a program that beat BERT.</p>
+<p>I let four agents explore independently, each in its own environment. On <a href="https://ir-datasets.com/msmarco-passage.html#msmarco-passage/dev/small">MS MARCO passage retrieval</a>, the best run scored <strong>0.370</strong> on MRR@10. <a href="https://arxiv.org/pdf/1901.04085">The 2019 paper reported 0.365 for BERT Large</a>. Back then, BERT got to rerank 1,000 passages that BM25 had picked out for it. Our programs had to find those passages themselves, out of 8.84 million.</p>
+<p>I also tested two more recent systems, a BERT-based retriever called ANCE (<a href="https://arxiv.org/abs/2007.00808">Approximate Nearest Neighbor Negative Contrastive Learning for Dense Text Retrieval</a>) and <a href="https://github.com/FlagOpen/FlagEmbedding">BGE-base</a>, which was pretrained at scale. All four agents beat ANCE (0.330). Two also beat BGE-base (0.352).</p>
+<h2 id="search">Heuristic Learning for Search<a class="permalink" href="#search" aria-label="Link to section">#</a></h2>
+<p>Let me show you what Heuristic Learning looks like in search.</p>
+<p>Let’s call the agent that ran for a little over 35 hours B. I pulled up B’s experiment plan. The very first query on the page was this one.</p>
+<blockquote>
+<p>how long does ups ground usually take</p>
+</blockquote>
+<p>How many days should I expect to wait for a UPS Ground package?</p>
+<p>B started by implementing BM25. Here’s the gist of the first result.</p>
+<blockquote>
+<p>Are UPS delivery estimates accurate? How long does DHL take to ship from Canada to the US? How long does UPS usually take to deliver a package?</p>
+</blockquote>
+<p>I asked it one question. It asked me three.</p>
+<p>The passage labeled as the answer got right to the point in its first sentence.</p>
+<blockquote>
+<p>Ground shipping via UPS takes 1-5 days depending on your location.</p>
+</blockquote>
+<p>One to five days, depending on where you live. That sentence was sitting at <strong>rank 14,573</strong>.</p>
+<p>If this were your search engine, what would you change?</p>
+<p>I’d be tempted to drop the words <em>how long does … take</em>. After all, didn’t the top result get such a good score just by asking my question back at me?</p>
+<p>But if all we have left is <em>UPS Ground</em>, what happens when I ask “How much does UPS Ground cost?” Won’t I get exactly the same results?</p>
+<p>Before touching the code, B wrote down a hunch in its experiment plan. I’ll paraphrase.</p>
+<p><strong>When you see <em>how long</em> in the question, look for <em>days</em> in the answer. It matters a lot less whether the answer says <em>long</em>.</strong></p>
+<p>Makes sense. Ask the delivery driver “How long till it gets here?” and you’d like to hear “Tomorrow,” “The day after tomorrow,” or “Give it three more days.” Who’s waiting for the driver to say “how long”?</p>
+<p>But are we really going to sit down and code up every pair, from “how long” and “days” to “how much” and “dollars”?</p>
+<p>We had over 490,000 queries, each paired with an answer someone had picked out. B had the program count how often the answer contained <em>long</em> when the user had typed <em>long</em>. What about <em>ground</em>? Do that for every word and you’ve got a score for each one.</p>
+<p>Would it help? B tried two changes on a separate set of 10,000 practice queries. For each change, it counted how often the labeled answer made it into the top ten when plain BM25 had missed it, and how often it fell out.</p>
+<ul>
+<li><strong>Drop common words.</strong> Throw out any word that appears in more than 10% of the passages. That brought 102 answers into the top ten and pushed 175 out.</li>
+<li><strong>Learn how much each word is worth from the question-answer pairs.</strong> That brought 370 in and pushed 161 out.</li>
+</ul>
+<p>B kept the second change. Then it went back to those 490,000-plus pairs and asked which words often turn up in the answer even though the user never typed them. Now a search for <em>how long</em> could give a passage credit for saying <em>days</em>.</p>
+<p>I tried the UPS query again. The answer had jumped from 14,573rd to 268th.</p>
+<p>I made a point of checking the first result. Same three question marks.</p>
+<p>Now B had a different problem. We’d found the answer. How do we get it to the top?</p>
+<p>So far we’d been trying to guess what the answer might say if the user typed <em>how long</em>. B turned the question around.</p>
+<p><strong>If this passage is exactly what the user was looking for, what did they type into the search box?</strong></p>
+<p>Let’s play. I made up two sentences. You get to pick one word from each and bet that the user typed it. Which words would you pick?</p>
+<blockquote>
+<p>① UPS Ground usually takes one to five business days within the US.</p>
+<p>② This coffeemaker costs $99, and you can choose UPS Ground at checkout.</p>
+</blockquote>
+<p>I’d circle <em>UPS</em> in the first sentence and <em>coffeemaker</em> in the second.</p>
+<p>Now uncover the search box. It says <em>how long does ups ground usually take</em>. I got the first one right and the second one wrong.</p>
+<p>The phrase <em>UPS Ground</em> appears exactly once in each sentence. The first is all about UPS. The second is trying to sell me a coffeemaker and happens to mention UPS. <strong>I’d give the first sentence more credit for matching the very same word, <em>UPS</em>.</strong></p>
+<p>How do you teach a program to play this game? Take those same 490,000-plus pairs. Cover up the question and have the program score each word in the answer. How often does the word appear? Where does it first show up? What words sit next to it? Those are all clues. Uncover the question and you can see which guesses were right. After enough practice, the program can estimate the probability that a user typed each word into the search box.</p>
+<p>B set aside 30,000 passages to test itself. It threw out the cases where every guess would be right or every guess would be wrong. One guess per passage. Picking the word with the highest TF-IDF score worked 39.4% of the time. B got it right <strong>72.5%</strong> of the time.</p>
+<p>Of course, I’d have guessed <em>UPS</em> from those three questions at the top, too. This trick alone can’t tell a question from an answer. So when ranking the results, B checked how many of each passage’s most confident guesses matched words the user actually typed, then combined that score with other clues.</p>
+<p>By the end, the passage the annotator had picked was in eighth place. What came first?</p>
+<blockquote>
+<p>Within the US, UPS Ground usually takes one to five business days. It’s typically one day within the same state and four to five days across the country.</p>
+</blockquote>
+<p>If I’d been the one searching, I’d have stopped reading after the first result. For this query, I liked the answer the agent’s heuristic found even better than the ground truth.</p>
+<p>That’s what the agents spent their time doing. <strong>Read a few bad results, take a guess at what went wrong, change the code, then run a batch of queries to see how many you fixed and how many you broke.</strong> At the end of each round, the agent decided what to try next.</p>
+<h2 id="results">How far did the agents get?<a class="permalink" href="#results" aria-label="Link to section">#</a></h2>
+<p>A small disappointment first. Out of a possible one point, that UPS result earned us <strong>1/8 of a point</strong>.</p>
+<p>MS MARCO’s scorer works its way down the list until it finds the first passage labeled relevant. First place earns 1 point, second earns 1/2, eighth earns 1/8. Miss the top ten and you get zero. Average those scores over all the queries and you have MRR@10.</p>
+<p>Once the agents had finished experimenting on their training and development splits, I froze all four programs and retrained each one on the full set of 502,939 training queries. Then I tested them on the 6,980 queries in MS MARCO’s official development set, which I’d kept from the agents throughout the experiment.</p>
+<picture><source media="(max-width: 545px)" srcset="./docs/figures/overview-small.svg" width="392" height="666"><img src="./docs/figures/overview.svg" width="652" height="666" alt="Ranked by MS MARCO MRR@10, the four agents scored between 0.342 and 0.370. The BERT Large reranker scored 0.365. Across 13 BEIR datasets, the agents averaged 0.464 to 0.483 on nDCG@10, below BGE-base at 0.550."></picture>
+<p class="caption">The left column tells you how high the first labeled result ranked. On the right, we switch to 13 datasets from <a href="https://arxiv.org/abs/2104.08663">BEIR</a>, score the quality of the whole top ten on each, then average the 13 scores. Higher is better in both columns. Compare scores within each column.</p>
+<p>The first thing I wanted to know when I saw this chart was how much of the gap we could close just by tuning BM25.</p>
+<p>So we tried it. After 255 parameter settings, BM25 went from 0.182 to 0.192. Then we let it pick a few words from the top results and run the search again, a technique called RM3. Another 80 settings got us to 0.191. Even A, the lowest-scoring agent, got 0.342.</p>
+<p>Look a little higher up the chart. After 35.6 hours, <strong>B scored 0.365</strong>, beating both <a href="https://huggingface.co/sentence-transformers/msmarco-roberta-base-ance-firstp">ANCE</a> and <a href="https://huggingface.co/BAAI/bge-base-en-v1.5">BGE-base</a> in our runs. After 63.9 hours, <strong>C scored 0.370</strong>, beating the 2019 paper’s score for BERT Large by 0.005. Further up are SPLADE-v3 at 0.400 and the LLM-based RankLLaMA-13B at 0.452.</p>
+<p class="caption">ANCE uses RoBERTa-base. The scores for <a href="https://arxiv.org/pdf/1901.04085">BERT Base and Large</a>, <a href="https://castorini.github.io/pyserini/2cr/msmarco-v1-passage.html">SPLADE-v3</a> and <a href="https://arxiv.org/pdf/2310.08319">RankLLaMA-13B</a> are published results. BERT and RankLLaMA both rerank candidates.</p>
+<p>Now follow C’s row across to the right. Give it a different set of documents and it goes from first among the four agents to dead last.</p>
+<p>This time, each program could read the new documents and rebuild its index. There were no new labels and no retraining. Averaged over the 13 datasets, all four programs beat BM25 and ANCE, and all four lost to BGE-base. On just one dataset, all four beat BGE-base.</p>
+<p>I looked it up. It’s called Touché. First place went to BM25 with the default settings.</p>
+<details id="scores"><summary>See all results, including TREC DL and all 13 BEIR datasets</summary><p>We evaluated nine systems using the same procedure. The four systems marked † use published scores. Bold marks the highest score we measured in each column. A dash means the source reported no result. We compare unrounded scores and display three decimal places. We also tuned BM25+RM3.</p>
+<p>MS MARCO uses the official development set. DL19 and DL20 are the passage tasks from the 2019 and 2020 TREC Deep Learning tracks. R stands for Recall. BEIR-13 weights all 13 datasets equally.</p>
+<h3>Main results</h3><div class="table-view" role="region" aria-label="Main results" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:left">Method</th>
+<th style="text-align:right">MS MARCO<br>MRR@10</th>
+<th style="text-align:right">MS MARCO<br>nDCG@10</th>
+<th style="text-align:right">MS MARCO<br>R@100</th>
+<th style="text-align:right">MS MARCO<br>R@1000</th>
+<th style="text-align:right">DL19<br>nDCG@10</th>
+<th style="text-align:right">DL19<br>R@1000</th>
+<th style="text-align:right">DL20<br>nDCG@10</th>
+<th style="text-align:right">DL20<br>R@1000</th>
+<th style="text-align:right">BEIR-13<br>nDCG@10</th>
+<th style="text-align:right">BEIR-13<br>R@100</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">Agent A</td>
+<td style="text-align:right">0.342</td>
+<td style="text-align:right">0.404</td>
+<td style="text-align:right">0.860</td>
+<td style="text-align:right">0.967</td>
+<td style="text-align:right">0.673</td>
+<td style="text-align:right"><strong>0.901</strong></td>
+<td style="text-align:right">0.665</td>
+<td style="text-align:right">0.900</td>
+<td style="text-align:right">0.483</td>
+<td style="text-align:right">0.660</td>
+</tr>
+<tr>
+<td style="text-align:left">Agent B</td>
+<td style="text-align:right">0.365</td>
+<td style="text-align:right">0.429</td>
+<td style="text-align:right">0.884</td>
+<td style="text-align:right">0.975</td>
+<td style="text-align:right">0.701</td>
+<td style="text-align:right">0.896</td>
+<td style="text-align:right">0.696</td>
+<td style="text-align:right"><strong>0.921</strong></td>
+<td style="text-align:right">0.482</td>
+<td style="text-align:right">0.669</td>
+</tr>
+<tr>
+<td style="text-align:left">Agent C</td>
+<td style="text-align:right"><strong>0.370</strong></td>
+<td style="text-align:right"><strong>0.431</strong></td>
+<td style="text-align:right">0.873</td>
+<td style="text-align:right">0.969</td>
+<td style="text-align:right">0.687</td>
+<td style="text-align:right">0.874</td>
+<td style="text-align:right">0.659</td>
+<td style="text-align:right">0.896</td>
+<td style="text-align:right">0.464</td>
+<td style="text-align:right">0.633</td>
+</tr>
+<tr>
+<td style="text-align:left">Agent D</td>
+<td style="text-align:right">0.343</td>
+<td style="text-align:right">0.404</td>
+<td style="text-align:right">0.853</td>
+<td style="text-align:right">0.965</td>
+<td style="text-align:right">0.679</td>
+<td style="text-align:right">0.857</td>
+<td style="text-align:right">0.631</td>
+<td style="text-align:right">0.885</td>
+<td style="text-align:right">0.470</td>
+<td style="text-align:right">0.656</td>
+</tr>
+<tr>
+<td style="text-align:left">BM25 default</td>
+<td style="text-align:right">0.182</td>
+<td style="text-align:right">0.225</td>
+<td style="text-align:right">0.627</td>
+<td style="text-align:right">0.818</td>
+<td style="text-align:right">0.486</td>
+<td style="text-align:right">0.716</td>
+<td style="text-align:right">0.504</td>
+<td style="text-align:right">0.752</td>
+<td style="text-align:right">0.431</td>
+<td style="text-align:right">0.597</td>
+</tr>
+<tr>
+<td style="text-align:left">BM25 tuned</td>
+<td style="text-align:right">0.192</td>
+<td style="text-align:right">0.239</td>
+<td style="text-align:right">0.670</td>
+<td style="text-align:right">0.858</td>
+<td style="text-align:right">0.524</td>
+<td style="text-align:right">0.757</td>
+<td style="text-align:right">0.478</td>
+<td style="text-align:right">0.791</td>
+<td style="text-align:right">0.423</td>
+<td style="text-align:right">0.609</td>
+</tr>
+<tr>
+<td style="text-align:left">BM25+RM3</td>
+<td style="text-align:right">0.191</td>
+<td style="text-align:right">0.240</td>
+<td style="text-align:right">0.682</td>
+<td style="text-align:right">0.866</td>
+<td style="text-align:right">0.540</td>
+<td style="text-align:right">0.775</td>
+<td style="text-align:right">0.486</td>
+<td style="text-align:right">0.821</td>
+<td style="text-align:right">0.431</td>
+<td style="text-align:right">0.624</td>
+</tr>
+<tr>
+<td style="text-align:left">ANCE</td>
+<td style="text-align:right">0.330</td>
+<td style="text-align:right">0.388</td>
+<td style="text-align:right">0.852</td>
+<td style="text-align:right">0.958</td>
+<td style="text-align:right">0.644</td>
+<td style="text-align:right">0.754</td>
+<td style="text-align:right">0.644</td>
+<td style="text-align:right">0.781</td>
+<td style="text-align:right">0.413</td>
+<td style="text-align:right">0.574</td>
+</tr>
+<tr>
+<td style="text-align:left">BGE-base</td>
+<td style="text-align:right">0.352</td>
+<td style="text-align:right">0.416</td>
+<td style="text-align:right"><strong>0.886</strong></td>
+<td style="text-align:right"><strong>0.976</strong></td>
+<td style="text-align:right"><strong>0.723</strong></td>
+<td style="text-align:right">0.853</td>
+<td style="text-align:right"><strong>0.702</strong></td>
+<td style="text-align:right">0.853</td>
+<td style="text-align:right"><strong>0.550</strong></td>
+<td style="text-align:right"><strong>0.701</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">BERT Base †</td>
+<td style="text-align:right">0.347</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td style="text-align:left">BERT Large †</td>
+<td style="text-align:right">0.365</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td style="text-align:left">SPLADE-v3 †</td>
+<td style="text-align:right">0.400</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">0.987</td>
+<td style="text-align:right">0.726</td>
+<td style="text-align:right">0.879</td>
+<td style="text-align:right">0.752</td>
+<td style="text-align:right">0.904</td>
+<td style="text-align:right">0.518</td>
+<td style="text-align:right">0.673</td>
+</tr>
+<tr>
+<td style="text-align:left">RankLLaMA-13B †</td>
+<td style="text-align:right">0.452</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">0.994</td>
+<td style="text-align:right">0.760</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">0.779</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">0.565</td>
+<td style="text-align:right">—</td>
+</tr>
+</tbody>
+</table></div>
+<h3>nDCG@10 by BEIR dataset</h3><div class="table-view" role="region" aria-label="nDCG@10 by BEIR dataset" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:left">Method</th>
+<th style="text-align:right">TREC-COVID</th>
+<th style="text-align:right">NFCorpus</th>
+<th style="text-align:right">NQ</th>
+<th style="text-align:right">HotpotQA</th>
+<th style="text-align:right">FiQA</th>
+<th style="text-align:right">ArguAna</th>
+<th style="text-align:right">Touché-2020</th>
+<th style="text-align:right">Quora</th>
+<th style="text-align:right">DBpedia</th>
+<th style="text-align:right">SciDocs</th>
+<th style="text-align:right">FEVER</th>
+<th style="text-align:right">Climate-FEVER</th>
+<th style="text-align:right">SciFact</th>
+<th style="text-align:right">Mean</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">Agent A</td>
+<td style="text-align:right">0.713</td>
+<td style="text-align:right">0.352</td>
+<td style="text-align:right">0.453</td>
+<td style="text-align:right">0.685</td>
+<td style="text-align:right">0.301</td>
+<td style="text-align:right">0.451</td>
+<td style="text-align:right">0.319</td>
+<td style="text-align:right">0.797</td>
+<td style="text-align:right">0.387</td>
+<td style="text-align:right">0.154</td>
+<td style="text-align:right">0.781</td>
+<td style="text-align:right">0.190</td>
+<td style="text-align:right">0.695</td>
+<td style="text-align:right">0.483</td>
+</tr>
+<tr>
+<td style="text-align:left">Agent B</td>
+<td style="text-align:right">0.664</td>
+<td style="text-align:right">0.359</td>
+<td style="text-align:right">0.460</td>
+<td style="text-align:right">0.679</td>
+<td style="text-align:right">0.280</td>
+<td style="text-align:right">0.405</td>
+<td style="text-align:right">0.361</td>
+<td style="text-align:right">0.781</td>
+<td style="text-align:right">0.398</td>
+<td style="text-align:right">0.162</td>
+<td style="text-align:right">0.803</td>
+<td style="text-align:right">0.209</td>
+<td style="text-align:right">0.702</td>
+<td style="text-align:right">0.482</td>
+</tr>
+<tr>
+<td style="text-align:left">Agent C</td>
+<td style="text-align:right">0.652</td>
+<td style="text-align:right">0.357</td>
+<td style="text-align:right">0.464</td>
+<td style="text-align:right">0.675</td>
+<td style="text-align:right">0.284</td>
+<td style="text-align:right">0.309</td>
+<td style="text-align:right">0.308</td>
+<td style="text-align:right">0.793</td>
+<td style="text-align:right">0.393</td>
+<td style="text-align:right">0.155</td>
+<td style="text-align:right">0.788</td>
+<td style="text-align:right">0.153</td>
+<td style="text-align:right">0.698</td>
+<td style="text-align:right">0.464</td>
+</tr>
+<tr>
+<td style="text-align:left">Agent D</td>
+<td style="text-align:right">0.638</td>
+<td style="text-align:right">0.351</td>
+<td style="text-align:right">0.444</td>
+<td style="text-align:right">0.654</td>
+<td style="text-align:right">0.276</td>
+<td style="text-align:right">0.454</td>
+<td style="text-align:right">0.352</td>
+<td style="text-align:right">0.779</td>
+<td style="text-align:right">0.378</td>
+<td style="text-align:right">0.163</td>
+<td style="text-align:right">0.731</td>
+<td style="text-align:right">0.189</td>
+<td style="text-align:right">0.703</td>
+<td style="text-align:right">0.470</td>
+</tr>
+<tr>
+<td style="text-align:left">BM25 default</td>
+<td style="text-align:right">0.582</td>
+<td style="text-align:right">0.305</td>
+<td style="text-align:right">0.306</td>
+<td style="text-align:right">0.625</td>
+<td style="text-align:right">0.232</td>
+<td style="text-align:right">0.385</td>
+<td style="text-align:right"><strong>0.530</strong></td>
+<td style="text-align:right">0.726</td>
+<td style="text-align:right">0.289</td>
+<td style="text-align:right">0.145</td>
+<td style="text-align:right">0.659</td>
+<td style="text-align:right">0.163</td>
+<td style="text-align:right">0.661</td>
+<td style="text-align:right">0.431</td>
+</tr>
+<tr>
+<td style="text-align:left">BM25 tuned</td>
+<td style="text-align:right">0.556</td>
+<td style="text-align:right">0.315</td>
+<td style="text-align:right">0.301</td>
+<td style="text-align:right">0.625</td>
+<td style="text-align:right">0.238</td>
+<td style="text-align:right">0.407</td>
+<td style="text-align:right">0.381</td>
+<td style="text-align:right">0.788</td>
+<td style="text-align:right">0.310</td>
+<td style="text-align:right">0.146</td>
+<td style="text-align:right">0.611</td>
+<td style="text-align:right">0.143</td>
+<td style="text-align:right">0.680</td>
+<td style="text-align:right">0.423</td>
+</tr>
+<tr>
+<td style="text-align:left">BM25+RM3</td>
+<td style="text-align:right">0.586</td>
+<td style="text-align:right">0.330</td>
+<td style="text-align:right">0.308</td>
+<td style="text-align:right">0.614</td>
+<td style="text-align:right">0.239</td>
+<td style="text-align:right">0.436</td>
+<td style="text-align:right">0.414</td>
+<td style="text-align:right">0.780</td>
+<td style="text-align:right">0.314</td>
+<td style="text-align:right">0.148</td>
+<td style="text-align:right">0.603</td>
+<td style="text-align:right">0.152</td>
+<td style="text-align:right">0.682</td>
+<td style="text-align:right">0.431</td>
+</tr>
+<tr>
+<td style="text-align:left">ANCE</td>
+<td style="text-align:right">0.654</td>
+<td style="text-align:right">0.236</td>
+<td style="text-align:right">0.444</td>
+<td style="text-align:right">0.451</td>
+<td style="text-align:right">0.295</td>
+<td style="text-align:right">0.420</td>
+<td style="text-align:right">0.240</td>
+<td style="text-align:right">0.852</td>
+<td style="text-align:right">0.281</td>
+<td style="text-align:right">0.122</td>
+<td style="text-align:right">0.666</td>
+<td style="text-align:right">0.200</td>
+<td style="text-align:right">0.511</td>
+<td style="text-align:right">0.413</td>
+</tr>
+<tr>
+<td style="text-align:left">BGE-base</td>
+<td style="text-align:right"><strong>0.779</strong></td>
+<td style="text-align:right"><strong>0.374</strong></td>
+<td style="text-align:right"><strong>0.541</strong></td>
+<td style="text-align:right"><strong>0.726</strong></td>
+<td style="text-align:right"><strong>0.406</strong></td>
+<td style="text-align:right"><strong>0.641</strong></td>
+<td style="text-align:right">0.257</td>
+<td style="text-align:right"><strong>0.887</strong></td>
+<td style="text-align:right"><strong>0.408</strong></td>
+<td style="text-align:right"><strong>0.217</strong></td>
+<td style="text-align:right"><strong>0.863</strong></td>
+<td style="text-align:right"><strong>0.312</strong></td>
+<td style="text-align:right"><strong>0.740</strong></td>
+<td style="text-align:right"><strong>0.550</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">SPLADE-v3 †</td>
+<td style="text-align:right">0.730</td>
+<td style="text-align:right">0.363</td>
+<td style="text-align:right">0.584</td>
+<td style="text-align:right">0.688</td>
+<td style="text-align:right">0.380</td>
+<td style="text-align:right">0.487</td>
+<td style="text-align:right">0.309</td>
+<td style="text-align:right">0.814</td>
+<td style="text-align:right">0.448</td>
+<td style="text-align:right">0.157</td>
+<td style="text-align:right">0.801</td>
+<td style="text-align:right">0.263</td>
+<td style="text-align:right">0.714</td>
+<td style="text-align:right">0.518</td>
+</tr>
+<tr>
+<td style="text-align:left">RankLLaMA-13B †</td>
+<td style="text-align:right">0.861</td>
+<td style="text-align:right">0.284</td>
+<td style="text-align:right">0.667</td>
+<td style="text-align:right">0.764</td>
+<td style="text-align:right">0.481</td>
+<td style="text-align:right">0.508</td>
+<td style="text-align:right">0.406</td>
+<td style="text-align:right">0.817</td>
+<td style="text-align:right">0.487</td>
+<td style="text-align:right">0.191</td>
+<td style="text-align:right">0.862</td>
+<td style="text-align:right">0.292</td>
+<td style="text-align:right">0.730</td>
+<td style="text-align:right">0.565</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Recall@100 by BEIR dataset</h3><div class="table-view" role="region" aria-label="Recall@100 by BEIR dataset" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:left">Method</th>
+<th style="text-align:right">TREC-COVID</th>
+<th style="text-align:right">NFCorpus</th>
+<th style="text-align:right">NQ</th>
+<th style="text-align:right">HotpotQA</th>
+<th style="text-align:right">FiQA</th>
+<th style="text-align:right">ArguAna</th>
+<th style="text-align:right">Touché-2020</th>
+<th style="text-align:right">Quora</th>
+<th style="text-align:right">DBpedia</th>
+<th style="text-align:right">SciDocs</th>
+<th style="text-align:right">FEVER</th>
+<th style="text-align:right">Climate-FEVER</th>
+<th style="text-align:right">SciFact</th>
+<th style="text-align:right">Mean</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">Agent A</td>
+<td style="text-align:right">0.135</td>
+<td style="text-align:right">0.329</td>
+<td style="text-align:right">0.889</td>
+<td style="text-align:right">0.850</td>
+<td style="text-align:right">0.611</td>
+<td style="text-align:right">0.962</td>
+<td style="text-align:right">0.554</td>
+<td style="text-align:right">0.974</td>
+<td style="text-align:right">0.543</td>
+<td style="text-align:right">0.359</td>
+<td style="text-align:right">0.948</td>
+<td style="text-align:right">0.496</td>
+<td style="text-align:right">0.923</td>
+<td style="text-align:right">0.660</td>
+</tr>
+<tr>
+<td style="text-align:left">Agent B</td>
+<td style="text-align:right">0.135</td>
+<td style="text-align:right"><strong>0.337</strong></td>
+<td style="text-align:right">0.906</td>
+<td style="text-align:right">0.848</td>
+<td style="text-align:right">0.596</td>
+<td style="text-align:right">0.962</td>
+<td style="text-align:right">0.574</td>
+<td style="text-align:right">0.981</td>
+<td style="text-align:right"><strong>0.554</strong></td>
+<td style="text-align:right">0.392</td>
+<td style="text-align:right">0.960</td>
+<td style="text-align:right">0.518</td>
+<td style="text-align:right">0.933</td>
+<td style="text-align:right">0.669</td>
+</tr>
+<tr>
+<td style="text-align:left">Agent C</td>
+<td style="text-align:right">0.122</td>
+<td style="text-align:right">0.310</td>
+<td style="text-align:right">0.881</td>
+<td style="text-align:right">0.832</td>
+<td style="text-align:right">0.579</td>
+<td style="text-align:right">0.758</td>
+<td style="text-align:right">0.560</td>
+<td style="text-align:right">0.979</td>
+<td style="text-align:right">0.524</td>
+<td style="text-align:right">0.365</td>
+<td style="text-align:right">0.952</td>
+<td style="text-align:right">0.451</td>
+<td style="text-align:right">0.917</td>
+<td style="text-align:right">0.633</td>
+</tr>
+<tr>
+<td style="text-align:left">Agent D</td>
+<td style="text-align:right">0.123</td>
+<td style="text-align:right">0.309</td>
+<td style="text-align:right">0.871</td>
+<td style="text-align:right">0.824</td>
+<td style="text-align:right">0.571</td>
+<td style="text-align:right">0.947</td>
+<td style="text-align:right"><strong>0.593</strong></td>
+<td style="text-align:right">0.976</td>
+<td style="text-align:right">0.527</td>
+<td style="text-align:right">0.395</td>
+<td style="text-align:right">0.929</td>
+<td style="text-align:right">0.518</td>
+<td style="text-align:right">0.939</td>
+<td style="text-align:right">0.656</td>
+</tr>
+<tr>
+<td style="text-align:left">BM25 default</td>
+<td style="text-align:right">0.097</td>
+<td style="text-align:right">0.237</td>
+<td style="text-align:right">0.736</td>
+<td style="text-align:right">0.787</td>
+<td style="text-align:right">0.493</td>
+<td style="text-align:right">0.906</td>
+<td style="text-align:right">0.583</td>
+<td style="text-align:right">0.940</td>
+<td style="text-align:right">0.426</td>
+<td style="text-align:right">0.338</td>
+<td style="text-align:right">0.918</td>
+<td style="text-align:right">0.413</td>
+<td style="text-align:right">0.885</td>
+<td style="text-align:right">0.597</td>
+</tr>
+<tr>
+<td style="text-align:left">BM25 tuned</td>
+<td style="text-align:right">0.103</td>
+<td style="text-align:right">0.244</td>
+<td style="text-align:right">0.744</td>
+<td style="text-align:right">0.792</td>
+<td style="text-align:right">0.535</td>
+<td style="text-align:right">0.926</td>
+<td style="text-align:right">0.570</td>
+<td style="text-align:right">0.970</td>
+<td style="text-align:right">0.466</td>
+<td style="text-align:right">0.342</td>
+<td style="text-align:right">0.899</td>
+<td style="text-align:right">0.398</td>
+<td style="text-align:right">0.926</td>
+<td style="text-align:right">0.609</td>
+</tr>
+<tr>
+<td style="text-align:left">BM25+RM3</td>
+<td style="text-align:right">0.109</td>
+<td style="text-align:right">0.303</td>
+<td style="text-align:right">0.759</td>
+<td style="text-align:right">0.788</td>
+<td style="text-align:right">0.545</td>
+<td style="text-align:right">0.950</td>
+<td style="text-align:right">0.586</td>
+<td style="text-align:right">0.971</td>
+<td style="text-align:right">0.472</td>
+<td style="text-align:right">0.354</td>
+<td style="text-align:right">0.903</td>
+<td style="text-align:right">0.440</td>
+<td style="text-align:right">0.930</td>
+<td style="text-align:right">0.624</td>
+</tr>
+<tr>
+<td style="text-align:left">ANCE</td>
+<td style="text-align:right">0.100</td>
+<td style="text-align:right">0.235</td>
+<td style="text-align:right">0.837</td>
+<td style="text-align:right">0.575</td>
+<td style="text-align:right">0.581</td>
+<td style="text-align:right">0.935</td>
+<td style="text-align:right">0.458</td>
+<td style="text-align:right">0.987</td>
+<td style="text-align:right">0.320</td>
+<td style="text-align:right">0.270</td>
+<td style="text-align:right">0.901</td>
+<td style="text-align:right">0.447</td>
+<td style="text-align:right">0.819</td>
+<td style="text-align:right">0.574</td>
+</tr>
+<tr>
+<td style="text-align:left">BGE-base</td>
+<td style="text-align:right"><strong>0.141</strong></td>
+<td style="text-align:right">0.337</td>
+<td style="text-align:right"><strong>0.941</strong></td>
+<td style="text-align:right"><strong>0.873</strong></td>
+<td style="text-align:right"><strong>0.741</strong></td>
+<td style="text-align:right"><strong>0.993</strong></td>
+<td style="text-align:right">0.486</td>
+<td style="text-align:right"><strong>0.997</strong></td>
+<td style="text-align:right">0.530</td>
+<td style="text-align:right"><strong>0.495</strong></td>
+<td style="text-align:right"><strong>0.972</strong></td>
+<td style="text-align:right"><strong>0.637</strong></td>
+<td style="text-align:right"><strong>0.967</strong></td>
+<td style="text-align:right"><strong>0.701</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">SPLADE-v3 †</td>
+<td style="text-align:right">0.141</td>
+<td style="text-align:right">0.298</td>
+<td style="text-align:right">0.944</td>
+<td style="text-align:right">0.822</td>
+<td style="text-align:right">0.667</td>
+<td style="text-align:right">0.982</td>
+<td style="text-align:right">0.513</td>
+<td style="text-align:right">0.986</td>
+<td style="text-align:right">0.570</td>
+<td style="text-align:right">0.367</td>
+<td style="text-align:right">0.955</td>
+<td style="text-align:right">0.574</td>
+<td style="text-align:right">0.936</td>
+<td style="text-align:right">0.673</td>
+</tr>
+</tbody>
+</table></div>
+<p>Published scores come from the <a href="https://arxiv.org/pdf/1901.04085">BERT reranking paper</a>, Pyserini’s results for <a href="https://castorini.github.io/pyserini/2cr/msmarco-v1-passage.html">MS MARCO and TREC DL</a> and <a href="https://castorini.github.io/pyserini/2cr/beir.html">BEIR</a>, and Tables 1 and 2 of the <a href="https://arxiv.org/pdf/2310.08319">RankLLaMA paper</a>. BERT reranks BM25 results. RankLLaMA-13B reranks RepLLaMA results. The papers use different candidate sets and training procedures.</p>
+<p><a href="https://github.com/RZFan525/beating-bert-without-neural-network/raw/main/results/scores.csv">Download measured scores</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/raw/main/results/published.csv">Download published scores</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/tree/main/results/per-query/">Per-query data</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/raw/main/results/paired.csv">Paired differences and intervals</a></p>
+</details>
+<h2 id="methods">What did each agent come up with?<a class="permalink" href="#methods" aria-label="Link to section">#</a></h2>
+<p>I started four separate Claude Code sessions, each in its own environment. A and B got identical files, down to the last byte, and started coding in empty directories. C and D got the same BM25 implementation with slightly different instructions for running experiments. I sent each session a single message.</p>
+<blockquote>
+<p>Read and follow the entire prompt.md in this directory. Run the experiments, seal the submission as agreed, then stop.</p>
+</blockquote>
+<h3 id="agent-a">A replaced the IDF in BM25<a class="permalink" href="#agent-a" aria-label="Link to section">#</a></h3>
+<ol>
+<li><strong>Re-estimate term weights from relevance labels.</strong> A replaces IDF with the difference in log odds of finding a query term in the corresponding answer versus in the collection as a whole. Take <em>much</em> and <em>cost</em>. They’re about equally rare in the collection, but when people search for them, they turn up in 18% and 82% of the answers, respectively. So <em>cost</em> gets more weight.</li>
+<li><strong>Retrieve candidates two ways.</strong> A takes the top 10,000 passages from BM25 with the new weights, then adds up to 2,000 more from a statistical translation model called IBM Model 1. The model uses expectation-maximization (EM) to learn word correspondences from question-answer pairs, so a search for <em>dog</em> can find a passage that says only <em>canine</em>.</li>
+<li><strong>Rank with a linear model.</strong> A takes a weighted sum of features like word order, where each match occurs and which words are adjacent. It also applies truncated SVD to a word co-occurrence matrix and uses the resulting word vectors to measure similarity between the query and the passage.</li>
+<li><strong>Adjust the weights to fit the question.</strong> A second ranker breaks the first ranker’s score down by feature and reweights those contributions along with the BM25 and translation scores. The weights depend on the opening question word and the number of content words.</li>
+<li><strong>Run a second search with pseudo-relevance feedback (PRF).</strong> A assumes the top 20 passages are relevant, picks 30 terms from them, adds the terms to the query and searches again. Both rankers score the new passages too.</li>
+<li><strong>Rerank part of the list.</strong> Once A has merged and ranked the two sets of results, it leaves the top ten alone. From rank 11 down, passages get a bonus for matching the feedback terms.</li>
+</ol>
+<h3 id="agent-b">B guessed the answer from the question, then tried it in reverse<a class="permalink" href="#agent-b" aria-label="Link to section">#</a></h3>
+<ol>
+<li><strong>Rewrite the query.</strong> B uses edit distance to find spelling variants, then ridge regression to predict words in the answer from individual query words and adjacent word pairs. Search for <em>altitude</em> and B adds <em>feet</em>, <em>sea</em> and <em>level</em>.</li>
+<li><strong>Retrieve with weighted BM25.</strong> B weights the original query terms by how often they appear in the labeled answers. It looks up those terms and the expansion terms in an inverted index and keeps the top 60,000 passages.</li>
+<li><strong>Narrow the list with a generalized additive model (GAM).</strong> Features like the number of matching query terms and the distance between them each get their own scoring curve learned from the data. B adds up the scores and keeps the top 10,000 passages.</li>
+<li><strong>Rerank with predictions in the other direction.</strong> A second additive model plays the <em>UPS</em> guessing game, checking which query words each passage predicted correctly. It also looks at answers to similar questions and at the other candidate passages. A final table of residuals, fitted with ridge regression, corrects for mistakes the ranker tends to make.</li>
+</ol>
+<h3 id="agent-c">C searched for exact and related terms, then aligned them word by word<a class="permalink" href="#agent-c" aria-label="Link to section">#</a></h3>
+<ol>
+<li><strong>Correct spelling using corpus statistics.</strong> For a rare word, C uses edit distance to find common words with similar spellings. It decides whether to make a correction based on how frequent those words are and how often they occur with the rest of the query.</li>
+<li><strong>Combine exact matches and translations in one retrieval pass.</strong> C adds the scores for matching the original terms to the translation scores from IBM Model 1 and ranks the whole collection. For a typical short query, it keeps the top 20,000 passages.</li>
+<li><strong>Align words and score the pairs.</strong> C pairs up corresponding words in the query and the passage, then looks up how much to add or subtract for each pairing. If you search for <em>week six</em>, <em>week 6</em> is another way to write it. <em>Week 7</em> is probably the wrong answer.</li>
+<li><strong>Find more passages through text overlap.</strong> Starting from the top 300 passages, C looks for others that share a run of eight consecutive words and might come from the same page. It scores those too and keeps the top 100.</li>
+<li><strong>Rerank the top 100.</strong> C switches to weights learned specifically for the top 100, taking into account how often each passage made the shortlist or was picked as an answer for other training queries. When two passages in the top 40 are nearly identical, C compares the few words that differ to see which passage better answers the question.</li>
+</ol>
+<h3 id="agent-d">D classified the question, then searched again with two sets of new terms<a class="permalink" href="#agent-d" aria-label="Link to section">#</a></h3>
+<ol>
+<li><strong>Classify questions with rules.</strong> D uses question words and a handful of nouns to sort common queries into 22 categories. Questions about people, places and prices each get their own scoring parameters.</li>
+<li><strong>Run a first search with a translation model.</strong> D searches the inverted index with words and phrases learned from the training pairs using IBM Model 1 and takes the top 1,000 passages. For <em>temperature</em>, it looks for <em>Fahrenheit</em> and <em>degrees Celsius</em>.</li>
+<li><strong>Combine pseudo-relevance feedback with nearest-neighbor search.</strong> D pulls one set of terms from the top 20 results, then uses cosine similarity to find similar training questions and pulls a second set from their labeled answers. It searches the whole collection again with both sets and takes the top 2,000 passages.</li>
+<li><strong>Merge, deduplicate and rank with an additive model.</strong> D applies a separate piecewise linear function to each of 64 features, including term matches and the form of the answer, then adds up the scores.</li>
+<li><strong>Rerank the top 20.</strong> During training, D picks out candidates that made the top 20 and learns a separate set of weights for them. It uses those weights to adjust the final 20 scores and decide who comes first.</li>
+</ol>
+<hr />
+<h2 id="acknowledgments">Acknowledgments<a class="permalink" href="#acknowledgments" aria-label="Link to section">#</a></h2>
+<p>Thank you to Jiayi Weng. After reading <a href="https://trinkle23897.github.io/beating-neural-nets/">Beating Neural Nets with Code</a>, I wanted to try his ImageNet experiment on search. I borrowed his idea of letting several agents run their own experiments and pick their favorite version, then retraining all the programs once the code was frozen. Each agent also got an excerpt from <a href="https://trinkle23897.github.io/learning-beyond-gradients/">Learning Beyond Gradients</a> before it started.</p>
+<p>What struck me most when I read through the four programs was that A, C and D had independently decided to treat retrieval as translation. <a href="https://doi.org/10.1145/312624.312681">Berger and Lafferty</a> proposed that idea back in 1999. Later, <a href="https://arxiv.org/abs/2012.08020">Leonid Boytsov</a> showed that traditional methods could hold their own against neural networks on the MS MARCO <strong>document retrieval</strong> leaderboard. Our experiment was on passage retrieval.</p>
+<p>Thanks also to the researchers and annotators behind <a href="https://ir-datasets.com/msmarco-passage.html#msmarco-passage/dev/small">MS MARCO</a>, <a href="https://trec.nist.gov/data/deep.html">TREC Deep Learning</a> and <a href="https://arxiv.org/abs/2104.08663">BEIR</a>. On that UPS query, the annotator and I picked different answers. But B got to play “guess the question” hundreds of thousands of times because people had read that many questions and picked out answers, one at a time.</p>
+<h2 id="citation">Citation<a class="permalink" href="#citation" aria-label="Link to section">#</a></h2>
+<p>If you use this post or the code in your research, you can cite it with the following BibTeX entry.</p>
+<div class="citation-box"><div class="code-bar">BibTeX<button type="button" id="copy" data-copied="Copied" hidden>Copy</button></div><pre><code class="language-bibtex">@misc{fan2026beating,
+  title  = {Beating BERT without Neural Network},
+  author = {Run-Ze Fan},
+  year   = {2026},
+  url    = {https://rzfan525.github.io/beating-bert-without-neural-network/}
+}
+</code></pre></div>
+<h2 id="appendix">Appendix<a class="permalink" href="#appendix" aria-label="Link to section">#</a></h2>
+<h3 id="environment">1. Environment and Prompts<a class="permalink" href="#environment" aria-label="Link to section">#</a></h3>
+<p><a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/experiment/README.md">All four environments and configurations</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/experiment/kit/prompts/seed.md">Original prompt for A and B</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/experiment/kit/prompts/extended.md">Original prompt for C</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/experiment/kit/prompts/revised.md">Original prompt for D</a></p>
+<h3 id="code">2. Code<a class="permalink" href="#code" aria-label="Link to section">#</a></h3>
+<p><a href="https://github.com/RZFan525/beating-bert-without-neural-network/tree/main/programs/A/program">Agent A</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/tree/main/programs/B/program">Agent B</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/tree/main/programs/C/program">Agent C</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/tree/main/programs/D/program">Agent D</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/README.md">How to run the code</a></p>
+<h3 id="verify">3. Verify the scores on a laptop<a class="permalink" href="#verify" aria-label="Link to section">#</a></h3>
+<p><a href="https://github.com/RZFan525/beating-bert-without-neural-network/raw/main/verify.zip">Download the verification script and per-query data</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/results/README.md">Verification instructions</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/results/tables.md">Full results</a></p>
+<h3 id="history">4. How did each agent improve its algorithm, one experiment at a time?<a class="permalink" href="#history" aria-label="Link to section">#</a></h3>
+<p><strong>English</strong>　<a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/A/iterations.md">Agent A (86)</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/B/iterations.md">Agent B (96)</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/C/iterations.md">Agent C (225)</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/D/iterations.md">Agent D (109)</a></p>
+<p><strong>中文</strong>　<a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/A/iterations.zh.md">Agent A（86 条）</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/B/iterations.zh.md">Agent B（96 条）</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/C/iterations.zh.md">Agent C（225 条）</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/D/iterations.zh.md">Agent D（109 条）</a></p>
+
+  </article>
+</main>
+<footer>
+  <span>© 2026 Run-Ze Fan · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/LICENSE-CC-BY-4.0">CC BY 4.0</a></span>
+  <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/post.md">Markdown</a>
+  <a href="#top">Back to top ↑</a>
+</footer>
+<dialog id="finder" aria-label="Search this post">
+  <form method="dialog"><input type="search" aria-label="Search this post" placeholder="Search this post" autocomplete="off"><button aria-label="Close" title="Close">×</button></form>
+  <div class="matches" data-none="No matches"></div>
+</dialog>
+<dialog id="viewer" aria-label="Enlarge illustration"><button aria-label="Close">×</button><img alt=""></dialog>
+</body>
+</html>

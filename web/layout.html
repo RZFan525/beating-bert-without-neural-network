@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>$title · $owner</title>
+  <title>$title</title>
   <meta name="author" content="$owner">
   <meta name="description" content="$description">
   <meta name="color-scheme" content="light dark">
@@ -19,57 +19,63 @@
   <link rel="alternate" hreflang="en" href="$home">
   <link rel="alternate" hreflang="zh-CN" href="${home}zh/">
   <link rel="alternate" hreflang="x-default" href="$home">
-  <link rel="icon" href="${base}assets/mark.svg" type="image/svg+xml">
+  <link rel="icon" href="${assets}assets/mark.svg" type="image/svg+xml">
   <script>try{const t=localStorage.getItem('bert-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
-  <link rel="stylesheet" href="${base}assets/blog.css">
-  <script defer src="${base}assets/blog.js"></script>
+  <link rel="stylesheet" href="${assets}assets/blog.css?v=$revision">
+  <script defer src="${assets}assets/blog.js?v=$revision"></script>
 </head>
 <body id="top">
 <a class="skip" href="#article">$skip</a>
-<header class="bar">
-  <div class="wrap">
-    <a class="author" href="https://rzfan525.github.io/"><img src="${base}assets/mark.svg" width="32" height="32" alt="">$owner</a>
-    <nav aria-label="$lang_label" class="languages">
-      <a href="$en_link" lang="en" hreflang="en" $here_en>English</a>
-      <a href="$zh_link" lang="zh-CN" hreflang="zh-CN" $here_zh>中文</a>
-    </nav>
-    <a class="github" href="$repo" aria-label="GitHub"><img width="22" height="22" src="${base}assets/code.svg" alt="">GitHub<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+<header class="mast">
+  <a class="brand" href="https://rzfan525.github.io/">Run-Ze Fan's blog</a>
+  <nav class="icons" aria-label="$tools">
+    <a href="$repo" aria-label="$repository" title="$repository">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="4" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 12.5h4"/></svg>
+    </a>
+    <a href="#citation" aria-label="$cite" title="$cite">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8H4a1 1 0 0 0-1 1v7.3L12.5 21a1.6 1.6 0 0 0 2.1 0l6.3-6.5a1.7 1.7 0 0 0 0-2.2Z"/><circle cx="7.7" cy="8.2" r="1.15"/></svg>
+    </a>
+    <a href="https://rzfan525.github.io/" aria-label="$author" title="$author">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.6-7.5 14.4-7.5 15 0"/></svg>
+    </a>
+    <button type="button" id="find" aria-label="$find" title="$find (/)" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.3"/><path d="m16 16 5 5"/></svg>
+    </button>
     <button type="button" id="theme" aria-label="$theme" title="$theme" hidden>
       <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14a9 9 0 0 1-10.9-11A9 9 0 1 0 20.8 14Z"/></svg>
-      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>
     </button>
-  </div>
-  <div id="progress" aria-hidden="true"></div>
+  </nav>
 </header>
-<main class="wrap">
-  <div class="hero columns">
-    <div class="heading">
-      <div class="eyebrow">$discipline</div>
-      <h1>Beating <em>BERT</em> <span>without Neural Network</span></h1>
-      <div class="meta"><time datetime="2026">2026</time><span>$read</span><a href="#citation">$cite<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v11m-4-4 4 4 4-4"/></svg></a></div>
-    </div>
-    <a class="teaser" href="#results" title="$chart_label">
-      <div class="metric"><span>MS MARCO</span>MRR@10 ↑</div>
-      <ul>$bars</ul>
+<main>
+  <header class="heading">
+    <h1>$title</h1>
+    <a class="language" href="$alternate" lang="$other_lang" hreflang="$other_lang">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5.5h13M8.5 2.5v3m3.5.5c-1 5.4-4 8.3-9 11.6M5.3 8.5c1.3 3 3.6 5.1 6.4 6.8M13 21l4.5-11 4.5 11m-7.5-3.5h6"/></svg>$language
     </a>
-  </div>
-  <div class="columns reading">
-    <aside>
-      <details class="toc" open>
-        <summary>$menu</summary>
-        <nav aria-label="$menu">$nav</nav>
-        <a class="top-link" href="#top">↑ &nbsp;$top</a>
-      </details>
-    </aside>
-    <article id="article" tabindex="-1">
+    <div class="meta"><time datetime="2026-12-31">2026.12.31</time><a href="#search">IR</a><span>$read</span></div>
+  </header>
+  <nav class="contents" aria-label="$contents">
+    <div class="contents-head">
+      <h2>$contents</h2>
+      <a class="jump" href="#article">$jump ↓</a>
+      <a class="other" href="$alternate" hreflang="$other_lang" lang="$other_lang">$language</a>
+    </div>
+    <ol>$nav</ol>
+  </nav>
+  <article id="article" tabindex="-1">
 $body
-    </article>
-  </div>
+  </article>
 </main>
-<footer class="wrap">
-  <span>© 2026 $owner <a href="$license">CC BY 4.0</a></span>
-  <a href="$source_href">$source</a>
+<footer>
+  <span>© 2026 $owner · <a href="$license">CC BY 4.0</a></span>
+  <a href="$source_href">Markdown</a>
   <a href="#top">$top ↑</a>
 </footer>
+<dialog id="finder" aria-label="$find">
+  <form method="dialog"><input type="search" aria-label="$find" placeholder="$find" autocomplete="off"><button aria-label="$close" title="$close">×</button></form>
+  <div class="matches" data-none="$no_results"></div>
+</dialog>
+<dialog id="viewer" aria-label="$zoom"><button aria-label="$close">×</button><img alt=""></dialog>
 </body>
 </html>

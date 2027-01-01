@@ -1,5 +1,5 @@
 """Build the two Pages articles from the public Markdown and score files."""
-import csv
+from hashlib import sha256
 from html import escape
 from pathlib import Path
 import re
@@ -34,29 +34,12 @@ def results(suffix, label):
     return f'<details id="scores"><summary>{label}</summary>{markup}</details>'
 
 
-def chart(zh):
-    """The short comparison and the full tables use the same underlying scores."""
-    scores = {}
-    for file in ("scores.csv", "published.csv"):
-        with (ROOT / "results" / file).open(encoding="utf8") as f:
-            for row in csv.DictReader(f):
-                if row.get("test", row.get("dataset")) == "msmarco" and row["mrr10"]:
-                    scores[row["system"]] = float(row["mrr10"])
-    labels = [("C", "Agent C"), ("BERT Large", "BERT Large (2019)"),
-              ("BM25", "BM25 默认" if zh else "BM25 default")]
-    bars = []
-    for key, name in labels:
-        v = scores[key]
-        bars.append(f'<li><span>{name}</span><b>{v:.3f}</b>'
-                    f'<div aria-hidden="true"><i style="width:{v/.4:.3%}"></i></div></li>')
-    return "".join(bars)
-
-
-def render(zh):
+def render(zh, output, revision):
     def t(en, cn):
         return cn if zh else en
 
     suffix, base, lang = (".zh", "../", "zh-CN") if zh else ("", "./", "en")
+    assets = base + ("docs/" if output == ROOT else "")
     post = (ROOT / f"post{suffix}.md").read_text(encoding="utf8")
     assert post.startswith("# " + TITLE + "\n") and f"url    = {{{URL}}}" in post
     body = MD.render(post).split("\n", 2)[2]  # Title and language navigation are in the header.
@@ -65,10 +48,17 @@ def render(zh):
     for level, ids in [(2, SECTIONS), (3, SUBSECTIONS)]:
         for key in ids:
             body = body.replace(f"<h{level}>", f'<h{level} id="{key}">', 1)
-    body = body.replace("<hr />", "")
+    # Build the navigation from the author's actual level-two and level-three headings.
+    nav = []
+    for level, key, heading in re.findall(r'<h([23]) id="([^"]+)">(.+?)</h[23]>', body):
+        nav.append(f'<li class="level-{level}"><a href="#{key}">{heading}</a></li>')
+        permalink = f'<a class="permalink" href="#{key}" aria-label="{t("Link to section", "本节链接")}">#</a>'
+        body = body.replace(f'id="{key}">{heading}</h{level}>',
+                            f'id="{key}">{heading}{permalink}</h{level}>', 1)
     body = re.sub(r'<p><em>(.+?)</em></p>', r'<p class="caption">\1</p>', body)
-    body = re.sub(r'<blockquote>\s*<p>(how long does ups ground usually take)</p>\s*</blockquote>',
-                  rf'<blockquote class="query"><img src="{base}assets/search.svg" width="21" height="21" alt=""><p>\1</p></blockquote>', body)
+    sketch = (f'<img class="sketch" src="{assets}figures/race.svg" width="680" height="278" '
+              f'alt="{t("A program races BERT to the finish line.", "检索程序和 BERT 一起冲向终点。")}">')
+    body = body.replace("</p>", "</p>\n" + sketch, 1)
     body = body.replace('<pre><code class="language-bibtex">',
                         '<div class="citation-box"><div class="code-bar">BibTeX'
                         f'<button type="button" id="copy" data-copied="{t("Copied", "已复制")}" hidden>'
@@ -79,22 +69,13 @@ def render(zh):
         assert (OUT / f"figures/overview{size}{suffix}.svg").exists()
     body, count = re.subn(r'<p><img src="docs/figures/overview(?:\.zh)?\.svg" alt="([^"]+)" /></p>',
                           lambda m: f'<picture><source media="(max-width: 545px)" '
-                          f'srcset="{base}figures/overview-small{suffix}.svg" width="392" height="666">'
-                          f'<img src="{base}figures/overview{suffix}.svg" width="652" height="666" '
+                          f'srcset="{assets}figures/overview-small{suffix}.svg" width="392" height="666">'
+                          f'<img src="{assets}figures/overview{suffix}.svg" width="652" height="666" '
                           f'alt="{m[1]}"></picture>', body)
     assert count == 1
     body, count = re.subn(r'<p><a href="results/tables(?:\.zh)?\.md">([^<]+)</a></p>',
                           lambda m: results(suffix, m[1]), body)
     assert count == 1
-    # A direct link in the appendix still points at the full source tables on GitHub.
-    labels = t(["Search by example", "Results", "The four approaches", "Acknowledgments", "Citation", "Appendix"],
-               ["从一次搜索说起", "实验成绩", "四个 agent 的做法", "致谢", "引用", "附录"])
-    nav = []
-    for key, label in zip(SECTIONS, labels):
-        nav.append(f'<a href="#{key}">{label}</a>')
-        if key == "methods":
-            nav.append('<div class="agents">' + "".join(
-                f'<a href="#agent-{c.lower()}" aria-label="Agent {c}">{c}</a>' for c in "ABCD") + '</div>')
     description = t("Four coding agents built search engines for 8.84 million passages without neural networks. "
                     "The best scored 0.370 MRR@10 on MS MARCO. Here’s how they did it.",
                     "四个独立的 agent 不用神经网络，从 884 万段文字里找答案。MS MARCO 上最高 MRR@10 达到 0.370。它们是怎么做到的？")
@@ -102,24 +83,29 @@ def render(zh):
     minutes = round(len(re.findall(r'[\u4e00-\u9fff]', before_appendix)) / 320 if zh
                     else len(before_appendix.split()) / 220)
     page = LAYOUT.substitute(
-        lang=lang, repo=REPO, canonical=URL + ("zh/" if zh else ""), home=URL, base=base,
-        title=escape(TITLE), description=escape(description), skip=t("Skip to article", "跳到正文"),
-        owner="Run-Ze Fan", lang_label=t("Language", "语言"), active=t("en", "zh"),
-        en_link='../' if zh else './', zh_link='./' if zh else './zh/',
-        here_en='' if zh else 'aria-current="page"', here_zh='aria-current="page"' if zh else '',
-        theme=t("Toggle dark mode", "切换深色模式"), menu=t("Contents", "目录"), nav="".join(nav),
-        read=t(f"{minutes} min read", f"阅读约 {minutes} 分钟"), cite=t("Cite", "引用"),
-        discipline=t("Information Retrieval", "信息检索"), bars=chart(zh),
-        chart_label=t("See the full comparison", "查看完整对比"), body=body,
-        top=t("Back to top", "回到顶部"), source=t("View Markdown", "查看 Markdown"),
+        lang=lang, repo=REPO, canonical=URL + ("zh/" if zh else ""), home=URL,
+        assets=assets, revision=revision, title=escape(TITLE), description=escape(description),
+        skip=t("Skip to article", "跳到正文"), owner="Run-Ze Fan", active=t("en", "zh"),
+        alternate=t("./zh/", "../"), other_lang=t("zh-CN", "en"), language=t("中文", "English"),
+        theme=t("Toggle light and dark modes", "切换明暗模式"), contents=t("Contents", "文章目录"),
+        nav="\n".join(nav), jump=t("Skip to text", "跳到正文"),
+        read=t(f"{minutes} min read", f"约 {minutes} 分钟"), cite=t("Cite this post", "引用本文"),
+        tools=t("Blog navigation", "博客导航"), repository=t("Code and experiments on GitHub", "GitHub 代码与实验"),
+        author=t("About Run-Ze Fan", "关于作者"), find=t("Search this post", "搜索本文"),
+        no_results=t("No matches", "没有找到匹配的段落"), close=t("Close", "关闭"),
+        zoom=t("Enlarge illustration", "放大插图"), body=body, top=t("Back to top", "回到顶部"),
         source_href=REPO + f"/blob/main/post{suffix}.md",
         license=REPO + "/blob/main/LICENSE-CC-BY-4.0")
-    dest = (OUT / "zh" if zh else OUT) / "index.html"
+    dest = (output / "zh" if zh else output) / "index.html"
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(page, encoding="utf8")
     print(dest.relative_to(ROOT), len(page.encode("utf8")), "bytes")
 
 
 if __name__ == "__main__":
-    for chinese in (False, True):
-        render(chinese)
+    # Pages serves main at its root. Keep docs/ independently publishable as well.
+    version = sha256(b"".join((OUT / "assets" / file).read_bytes()
+                              for file in ("blog.css", "blog.js"))).hexdigest()[:10]
+    for directory in (ROOT, OUT):
+        for chinese in (False, True):
+            render(chinese, directory, version)
