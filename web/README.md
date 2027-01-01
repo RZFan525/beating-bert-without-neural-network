@@ -16,6 +16,10 @@ Check [the homepage](http://127.0.0.1:8000/) and [the Chinese page](http://127.0
 
 ## Publishing
 
-The GitHub Pages source is the root of the main branch. Keep the root `.nojekyll` file, `index.html` and `zh/index.html` in the commit along with the updated sources and `docs/` output. After pushing, verify that both live URLs show the article, including the opening paragraph and outline.
+Commit the Markdown, templates, root pages and the generated `docs/` output together. Push the main branch, then publish the standalone site to the `gh-pages` branch from the same commit.
 
-The build also generates a standalone site inside `docs/`. It can be deployed independently. To refresh the copy on the dedicated branch after committing, run `git subtree push --prefix docs origin gh-pages`.
+```sh
+git subtree push --prefix docs origin gh-pages
+```
+
+The build writes two complete entry points for each language. Both the main branch root and the standalone site have an `index.html`, a `zh/index.html` and a `.nojekyll` file. This keeps the article at the project URL even if the publishing source changes. Check [the live article](https://rzfan525.github.io/beating-bert-without-neural-network/) and [its Chinese version](https://rzfan525.github.io/beating-bert-without-neural-network/zh/) after deployment.
