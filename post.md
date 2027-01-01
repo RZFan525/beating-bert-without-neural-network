@@ -163,11 +163,11 @@ I started four separate Claude Code sessions, each in its own environment. A and
 
 ## Acknowledgments
 
-Thank you to Jiayi Weng. After reading [Beating Neural Nets with Code](https://trinkle23897.github.io/beating-neural-nets/), I wanted to try his ImageNet experiment on search. I borrowed his idea of letting several agents run their own experiments and pick their favorite version, then retraining all the programs once the code was frozen. Each agent also got an excerpt from [Learning Beyond Gradients](https://trinkle23897.github.io/learning-beyond-gradients/) before it started.
+Thanks to Jiayi Weng. After reading his post [Beating Neural Nets with Code](https://trinkle23897.github.io/beating-neural-nets/), I wanted to see how his approach would work for search. I borrowed his experimental setup, too. Each agent ran its own experiments and picked the version it liked best. Once the code was frozen, I ran all four programs through the same tests. Each agent also got an excerpt from [Learning Beyond Gradients](https://trinkle23897.github.io/learning-beyond-gradients/) before it started.
 
 What struck me most when I read through the four programs was that A, C and D had independently decided to treat retrieval as translation. [Berger and Lafferty](https://doi.org/10.1145/312624.312681) proposed that idea back in 1999. Later, [Leonid Boytsov](https://arxiv.org/abs/2012.08020) showed that traditional methods could hold their own against neural networks on the MS MARCO **document retrieval** leaderboard. Our experiment was on passage retrieval.
 
-Thanks also to the researchers and annotators behind [MS MARCO](https://ir-datasets.com/msmarco-passage.html#msmarco-passage/dev/small), [TREC Deep Learning](https://trec.nist.gov/data/deep.html) and [BEIR](https://arxiv.org/abs/2104.08663). On that UPS query, the annotator and I picked different answers. But B got to play “guess the question” hundreds of thousands of times because people had read that many questions and picked out answers, one at a time.
+Thanks also to the authors of [MS MARCO](https://ir-datasets.com/msmarco-passage.html#msmarco-passage/dev/small), [TREC Deep Learning](https://trec.nist.gov/data/deep.html) and [BEIR](https://arxiv.org/abs/2104.08663). For that UPS query, I picked a different answer from the one labeled as ground truth. But B got to play “guess the question” hundreds of thousands of times because people had read that many questions and picked out answers, one at a time.
 
 ## Citation
 
