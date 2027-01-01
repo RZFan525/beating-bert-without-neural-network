@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Beating BERT without Neural Network · Run-Ze Fan</title>
+  <title>Beating BERT without Neural Network</title>
   <meta name="author" content="Run-Ze Fan">
   <meta name="description" content="Four coding agents built search engines for 8.84 million passages without neural networks. The best scored 0.370 MRR@10 on MS MARCO. Here’s how they did it.">
   <meta name="color-scheme" content="light dark">
@@ -21,56 +21,74 @@
   <link rel="alternate" hreflang="x-default" href="https://rzfan525.github.io/beating-bert-without-neural-network/">
   <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
   <script>try{const t=localStorage.getItem('bert-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
-  <link rel="stylesheet" href="./assets/blog.css">
-  <script defer src="./assets/blog.js"></script>
+  <link rel="stylesheet" href="./assets/blog.css?v=56dba6a0c8">
+  <script defer src="./assets/blog.js?v=56dba6a0c8"></script>
 </head>
 <body id="top">
 <a class="skip" href="#article">Skip to article</a>
-<header class="bar">
-  <div class="wrap">
-    <a class="author" href="https://rzfan525.github.io/"><img src="./assets/mark.svg" width="32" height="32" alt="">Run-Ze Fan</a>
-    <nav aria-label="Language" class="languages">
-      <a href="./" lang="en" hreflang="en" aria-current="page">English</a>
-      <a href="./zh/" lang="zh-CN" hreflang="zh-CN" >中文</a>
-    </nav>
-    <a class="github" href="https://github.com/RZFan525/beating-bert-without-neural-network" aria-label="GitHub"><img width="22" height="22" src="./assets/code.svg" alt="">GitHub<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
-    <button type="button" id="theme" aria-label="Toggle dark mode" title="Toggle dark mode" hidden>
-      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14a9 9 0 0 1-10.9-11A9 9 0 1 0 20.8 14Z"/></svg>
-      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
-    </button>
-  </div>
-  <div id="progress" aria-hidden="true"></div>
-</header>
-<main class="wrap">
-  <div class="hero columns">
-    <div class="heading">
-      <div class="eyebrow">Information Retrieval</div>
-      <h1>Beating <em>BERT</em> <span>without Neural Network</span></h1>
-      <div class="meta"><time datetime="2026">2026</time><span>14 min read</span><a href="#citation">Cite<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v11m-4-4 4 4 4-4"/></svg></a></div>
-    </div>
-    <a class="teaser" href="#results" title="See the full comparison">
-      <div class="metric"><span>MS MARCO</span>MRR@10 ↑</div>
-      <ul><li><span>Agent C</span><b>0.370</b><div aria-hidden="true"><i style="width:92.492%"></i></div></li><li><span>BERT Large (2019)</span><b>0.365</b><div aria-hidden="true"><i style="width:91.250%"></i></div></li><li><span>BM25 default</span><b>0.182</b><div aria-hidden="true"><i style="width:45.525%"></i></div></li></ul>
+<header class="mast">
+  <a class="brand" href="https://rzfan525.github.io/">Run-Ze Fan's blog</a>
+  <nav class="icons" aria-label="Blog navigation">
+    <a href="https://github.com/RZFan525/beating-bert-without-neural-network" aria-label="Code and experiments on GitHub" title="Code and experiments on GitHub">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="4" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 12.5h4"/></svg>
     </a>
-  </div>
-  <div class="columns reading">
-    <aside>
-      <details class="toc" open>
-        <summary>Contents</summary>
-        <nav aria-label="Contents"><a href="#search">Search by example</a><a href="#results">Results</a><a href="#methods">The four approaches</a><div class="agents"><a href="#agent-a" aria-label="Agent A">A</a><a href="#agent-b" aria-label="Agent B">B</a><a href="#agent-c" aria-label="Agent C">C</a><a href="#agent-d" aria-label="Agent D">D</a></div><a href="#acknowledgments">Acknowledgments</a><a href="#citation">Citation</a><a href="#appendix">Appendix</a></nav>
-        <a class="top-link" href="#top">↑ &nbsp;Back to top</a>
-      </details>
-    </aside>
-    <article id="article" tabindex="-1">
+    <a href="#citation" aria-label="Cite this post" title="Cite this post">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8H4a1 1 0 0 0-1 1v7.3L12.5 21a1.6 1.6 0 0 0 2.1 0l6.3-6.5a1.7 1.7 0 0 0 0-2.2Z"/><circle cx="7.7" cy="8.2" r="1.15"/></svg>
+    </a>
+    <a href="https://rzfan525.github.io/" aria-label="About Run-Ze Fan" title="About Run-Ze Fan">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.6-7.5 14.4-7.5 15 0"/></svg>
+    </a>
+    <button type="button" id="find" aria-label="Search this post" title="Search this post (/)" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.3"/><path d="m16 16 5 5"/></svg>
+    </button>
+    <button type="button" id="theme" aria-label="Toggle light and dark modes" title="Toggle light and dark modes" hidden>
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14a9 9 0 0 1-10.9-11A9 9 0 1 0 20.8 14Z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>
+    </button>
+  </nav>
+</header>
+<main>
+  <header class="heading">
+    <h1>Beating BERT without Neural Network</h1>
+    <a class="language" href="./zh/" lang="zh-CN" hreflang="zh-CN">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5.5h13M8.5 2.5v3m3.5.5c-1 5.4-4 8.3-9 11.6M5.3 8.5c1.3 3 3.6 5.1 6.4 6.8M13 21l4.5-11 4.5 11m-7.5-3.5h6"/></svg>中文
+    </a>
+    <div class="meta"><time datetime="2026-12-31">2026.12.31</time><a href="#search">IR</a><span>14 min read</span></div>
+  </header>
+  <nav class="contents" aria-label="Contents">
+    <div class="contents-head">
+      <h2>Contents</h2>
+      <a class="jump" href="#article">Skip to text ↓</a>
+      <a class="other" href="./zh/" hreflang="zh-CN" lang="zh-CN">中文</a>
+    </div>
+    <ol><li class="level-2"><a href="#search">Heuristic Learning for Search</a></li>
+<li class="level-2"><a href="#results">How far did the agents get?</a></li>
+<li class="level-2"><a href="#methods">What did each agent come up with?</a></li>
+<li class="level-3"><a href="#agent-a">A replaced the IDF in BM25</a></li>
+<li class="level-3"><a href="#agent-b">B guessed the answer from the question, then tried it in reverse</a></li>
+<li class="level-3"><a href="#agent-c">C searched for exact and related terms, then aligned them word by word</a></li>
+<li class="level-3"><a href="#agent-d">D classified the question, then searched again with two sets of new terms</a></li>
+<li class="level-2"><a href="#acknowledgments">Acknowledgments</a></li>
+<li class="level-2"><a href="#citation">Citation</a></li>
+<li class="level-2"><a href="#appendix">Appendix</a></li>
+<li class="level-3"><a href="#environment">1. Environment and Prompts</a></li>
+<li class="level-3"><a href="#code">2. Code</a></li>
+<li class="level-3"><a href="#verify">3. Verify the scores on a laptop</a></li>
+<li class="level-3"><a href="#history">4. How did each agent improve its algorithm, one experiment at a time?</a></li></ol>
+  </nav>
+  <article id="article" tabindex="-1">
 <p>Jiayi Weng’s blog post <a href="https://trinkle23897.github.io/beating-neural-nets/">Beating Neural Nets with Code</a> kicked off a wave of interest in Heuristic Learning. Most of the excitement seemed to be in computer vision and robotics. I work in NLP, so I had a question. Could a frontier model write a program that beats BERT, the reigning champ of the pre-LLM era, without using neural networks or gradient descent?</p>
+<img class="sketch" src="./figures/race.svg" width="680" height="278" alt="A program races BERT to the finish line.">
 <p>The first thing that came to mind was BM25. If one simple formula could dominate information retrieval for that many years, search seemed like a pretty good place to look for a heuristic that could beat BERT.</p>
 <p>Sure enough, 35 hours into a run of Claude Code with Opus 5.6, I had a program that beat BERT.</p>
 <p>I let four agents explore independently, each in its own environment. On <a href="https://ir-datasets.com/msmarco-passage.html#msmarco-passage/dev/small">MS MARCO passage retrieval</a>, the best run scored <strong>0.370</strong> on MRR@10. <a href="https://arxiv.org/pdf/1901.04085">The 2019 paper reported 0.365 for BERT Large</a>. Back then, BERT got to rerank 1,000 passages that BM25 had picked out for it. Our programs had to find those passages themselves, out of 8.84 million.</p>
 <p>I also tested two more recent systems, a BERT-based retriever called ANCE (<a href="https://arxiv.org/abs/2007.00808">Approximate Nearest Neighbor Negative Contrastive Learning for Dense Text Retrieval</a>) and <a href="https://github.com/FlagOpen/FlagEmbedding">BGE-base</a>, which was pretrained at scale. All four agents beat ANCE (0.330). Two also beat BGE-base (0.352).</p>
-<h2 id="search">Heuristic Learning for Search</h2>
+<h2 id="search">Heuristic Learning for Search<a class="permalink" href="#search" aria-label="Link to section">#</a></h2>
 <p>Let me show you what Heuristic Learning looks like in search.</p>
 <p>Let’s call the agent that ran for a little over 35 hours B. I pulled up B’s experiment plan. The very first query on the page was this one.</p>
-<blockquote class="query"><img src="./assets/search.svg" width="21" height="21" alt=""><p>how long does ups ground usually take</p></blockquote>
+<blockquote>
+<p>how long does ups ground usually take</p>
+</blockquote>
 <p>How many days should I expect to wait for a UPS Ground package?</p>
 <p>B started by implementing BM25. Here’s the gist of the first result.</p>
 <blockquote>
@@ -118,7 +136,7 @@
 </blockquote>
 <p>If I’d been the one searching, I’d have stopped reading after the first result. For this query, I liked the answer the agent’s heuristic found even better than the ground truth.</p>
 <p>That’s what the agents spent their time doing. <strong>Read a few bad results, take a guess at what went wrong, change the code, then run a batch of queries to see how many you fixed and how many you broke.</strong> At the end of each round, the agent decided what to try next.</p>
-<h2 id="results">How far did the agents get?</h2>
+<h2 id="results">How far did the agents get?<a class="permalink" href="#results" aria-label="Link to section">#</a></h2>
 <p>A small disappointment first. Out of a possible one point, that UPS result earned us <strong>1/8 of a point</strong>.</p>
 <p>MS MARCO’s scorer works its way down the list until it finds the first passage labeled relevant. First place earns 1 point, second earns 1/2, eighth earns 1/8. Miss the top ten and you get zero. Average those scores over all the queries and you have MRR@10.</p>
 <p>Once the agents had finished experimenting on their training and development splits, I froze all four programs and retrained each one on the full set of 502,939 training queries. Then I tested them on the 6,980 queries in MS MARCO’s official development set, which I’d kept from the agents throughout the experiment.</p>
@@ -727,12 +745,12 @@
 <p>Published scores come from the <a href="https://arxiv.org/pdf/1901.04085">BERT reranking paper</a>, Pyserini’s results for <a href="https://castorini.github.io/pyserini/2cr/msmarco-v1-passage.html">MS MARCO and TREC DL</a> and <a href="https://castorini.github.io/pyserini/2cr/beir.html">BEIR</a>, and Tables 1 and 2 of the <a href="https://arxiv.org/pdf/2310.08319">RankLLaMA paper</a>. BERT reranks BM25 results. RankLLaMA-13B reranks RepLLaMA results. The papers use different candidate sets and training procedures.</p>
 <p><a href="https://github.com/RZFan525/beating-bert-without-neural-network/raw/main/results/scores.csv">Download measured scores</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/raw/main/results/published.csv">Download published scores</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/tree/main/results/per-query/">Per-query data</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/raw/main/results/paired.csv">Paired differences and intervals</a></p>
 </details>
-<h2 id="methods">What did each agent come up with?</h2>
+<h2 id="methods">What did each agent come up with?<a class="permalink" href="#methods" aria-label="Link to section">#</a></h2>
 <p>I started four separate Claude Code sessions, each in its own environment. A and B got identical files, down to the last byte, and started coding in empty directories. C and D got the same BM25 implementation with slightly different instructions for running experiments. I sent each session a single message.</p>
 <blockquote>
 <p>Read and follow the entire prompt.md in this directory. Run the experiments, seal the submission as agreed, then stop.</p>
 </blockquote>
-<h3 id="agent-a">A replaced the IDF in BM25</h3>
+<h3 id="agent-a">A replaced the IDF in BM25<a class="permalink" href="#agent-a" aria-label="Link to section">#</a></h3>
 <ol>
 <li><strong>Re-estimate term weights from relevance labels.</strong> A replaces IDF with the difference in log odds of finding a query term in the corresponding answer versus in the collection as a whole. Take <em>much</em> and <em>cost</em>. They’re about equally rare in the collection, but when people search for them, they turn up in 18% and 82% of the answers, respectively. So <em>cost</em> gets more weight.</li>
 <li><strong>Retrieve candidates two ways.</strong> A takes the top 10,000 passages from BM25 with the new weights, then adds up to 2,000 more from a statistical translation model called IBM Model 1. The model uses expectation-maximization (EM) to learn word correspondences from question-answer pairs, so a search for <em>dog</em> can find a passage that says only <em>canine</em>.</li>
@@ -741,14 +759,14 @@
 <li><strong>Run a second search with pseudo-relevance feedback (PRF).</strong> A assumes the top 20 passages are relevant, picks 30 terms from them, adds the terms to the query and searches again. Both rankers score the new passages too.</li>
 <li><strong>Rerank part of the list.</strong> Once A has merged and ranked the two sets of results, it leaves the top ten alone. From rank 11 down, passages get a bonus for matching the feedback terms.</li>
 </ol>
-<h3 id="agent-b">B guessed the answer from the question, then tried it in reverse</h3>
+<h3 id="agent-b">B guessed the answer from the question, then tried it in reverse<a class="permalink" href="#agent-b" aria-label="Link to section">#</a></h3>
 <ol>
 <li><strong>Rewrite the query.</strong> B uses edit distance to find spelling variants, then ridge regression to predict words in the answer from individual query words and adjacent word pairs. Search for <em>altitude</em> and B adds <em>feet</em>, <em>sea</em> and <em>level</em>.</li>
 <li><strong>Retrieve with weighted BM25.</strong> B weights the original query terms by how often they appear in the labeled answers. It looks up those terms and the expansion terms in an inverted index and keeps the top 60,000 passages.</li>
 <li><strong>Narrow the list with a generalized additive model (GAM).</strong> Features like the number of matching query terms and the distance between them each get their own scoring curve learned from the data. B adds up the scores and keeps the top 10,000 passages.</li>
 <li><strong>Rerank with predictions in the other direction.</strong> A second additive model plays the <em>UPS</em> guessing game, checking which query words each passage predicted correctly. It also looks at answers to similar questions and at the other candidate passages. A final table of residuals, fitted with ridge regression, corrects for mistakes the ranker tends to make.</li>
 </ol>
-<h3 id="agent-c">C searched for exact and related terms, then aligned them word by word</h3>
+<h3 id="agent-c">C searched for exact and related terms, then aligned them word by word<a class="permalink" href="#agent-c" aria-label="Link to section">#</a></h3>
 <ol>
 <li><strong>Correct spelling using corpus statistics.</strong> For a rare word, C uses edit distance to find common words with similar spellings. It decides whether to make a correction based on how frequent those words are and how often they occur with the rest of the query.</li>
 <li><strong>Combine exact matches and translations in one retrieval pass.</strong> C adds the scores for matching the original terms to the translation scores from IBM Model 1 and ranks the whole collection. For a typical short query, it keeps the top 20,000 passages.</li>
@@ -756,7 +774,7 @@
 <li><strong>Find more passages through text overlap.</strong> Starting from the top 300 passages, C looks for others that share a run of eight consecutive words and might come from the same page. It scores those too and keeps the top 100.</li>
 <li><strong>Rerank the top 100.</strong> C switches to weights learned specifically for the top 100, taking into account how often each passage made the shortlist or was picked as an answer for other training queries. When two passages in the top 40 are nearly identical, C compares the few words that differ to see which passage better answers the question.</li>
 </ol>
-<h3 id="agent-d">D classified the question, then searched again with two sets of new terms</h3>
+<h3 id="agent-d">D classified the question, then searched again with two sets of new terms<a class="permalink" href="#agent-d" aria-label="Link to section">#</a></h3>
 <ol>
 <li><strong>Classify questions with rules.</strong> D uses question words and a handful of nouns to sort common queries into 22 categories. Questions about people, places and prices each get their own scoring parameters.</li>
 <li><strong>Run a first search with a translation model.</strong> D searches the inverted index with words and phrases learned from the training pairs using IBM Model 1 and takes the top 1,000 passages. For <em>temperature</em>, it looks for <em>Fahrenheit</em> and <em>degrees Celsius</em>.</li>
@@ -764,12 +782,12 @@
 <li><strong>Merge, deduplicate and rank with an additive model.</strong> D applies a separate piecewise linear function to each of 64 features, including term matches and the form of the answer, then adds up the scores.</li>
 <li><strong>Rerank the top 20.</strong> During training, D picks out candidates that made the top 20 and learns a separate set of weights for them. It uses those weights to adjust the final 20 scores and decide who comes first.</li>
 </ol>
-
-<h2 id="acknowledgments">Acknowledgments</h2>
+<hr />
+<h2 id="acknowledgments">Acknowledgments<a class="permalink" href="#acknowledgments" aria-label="Link to section">#</a></h2>
 <p>Thank you to Jiayi Weng. After reading <a href="https://trinkle23897.github.io/beating-neural-nets/">Beating Neural Nets with Code</a>, I wanted to try his ImageNet experiment on search. I borrowed his idea of letting several agents run their own experiments and pick their favorite version, then retraining all the programs once the code was frozen. Each agent also got an excerpt from <a href="https://trinkle23897.github.io/learning-beyond-gradients/">Learning Beyond Gradients</a> before it started.</p>
 <p>What struck me most when I read through the four programs was that A, C and D had independently decided to treat retrieval as translation. <a href="https://doi.org/10.1145/312624.312681">Berger and Lafferty</a> proposed that idea back in 1999. Later, <a href="https://arxiv.org/abs/2012.08020">Leonid Boytsov</a> showed that traditional methods could hold their own against neural networks on the MS MARCO <strong>document retrieval</strong> leaderboard. Our experiment was on passage retrieval.</p>
 <p>Thanks also to the researchers and annotators behind <a href="https://ir-datasets.com/msmarco-passage.html#msmarco-passage/dev/small">MS MARCO</a>, <a href="https://trec.nist.gov/data/deep.html">TREC Deep Learning</a> and <a href="https://arxiv.org/abs/2104.08663">BEIR</a>. On that UPS query, the annotator and I picked different answers. But B got to play “guess the question” hundreds of thousands of times because people had read that many questions and picked out answers, one at a time.</p>
-<h2 id="citation">Citation</h2>
+<h2 id="citation">Citation<a class="permalink" href="#citation" aria-label="Link to section">#</a></h2>
 <p>If you use this post or the code in your research, you can cite it with the following BibTeX entry.</p>
 <div class="citation-box"><div class="code-bar">BibTeX<button type="button" id="copy" data-copied="Copied" hidden>Copy</button></div><pre><code class="language-bibtex">@misc{fan2026beating,
   title  = {Beating BERT without Neural Network},
@@ -778,24 +796,28 @@
   url    = {https://rzfan525.github.io/beating-bert-without-neural-network/}
 }
 </code></pre></div>
-<h2 id="appendix">Appendix</h2>
-<h3 id="environment">1. Environment and Prompts</h3>
+<h2 id="appendix">Appendix<a class="permalink" href="#appendix" aria-label="Link to section">#</a></h2>
+<h3 id="environment">1. Environment and Prompts<a class="permalink" href="#environment" aria-label="Link to section">#</a></h3>
 <p><a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/experiment/README.md">All four environments and configurations</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/experiment/kit/prompts/seed.md">Original prompt for A and B</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/experiment/kit/prompts/extended.md">Original prompt for C</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/experiment/kit/prompts/revised.md">Original prompt for D</a></p>
-<h3 id="code">2. Code</h3>
+<h3 id="code">2. Code<a class="permalink" href="#code" aria-label="Link to section">#</a></h3>
 <p><a href="https://github.com/RZFan525/beating-bert-without-neural-network/tree/main/programs/A/program">Agent A</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/tree/main/programs/B/program">Agent B</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/tree/main/programs/C/program">Agent C</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/tree/main/programs/D/program">Agent D</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/README.md">How to run the code</a></p>
-<h3 id="verify">3. Verify the scores on a laptop</h3>
+<h3 id="verify">3. Verify the scores on a laptop<a class="permalink" href="#verify" aria-label="Link to section">#</a></h3>
 <p><a href="https://github.com/RZFan525/beating-bert-without-neural-network/raw/main/verify.zip">Download the verification script and per-query data</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/results/README.md">Verification instructions</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/results/tables.md">Full results</a></p>
-<h3 id="history">4. How did each agent improve its algorithm, one experiment at a time?</h3>
+<h3 id="history">4. How did each agent improve its algorithm, one experiment at a time?<a class="permalink" href="#history" aria-label="Link to section">#</a></h3>
 <p><strong>English</strong>　<a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/A/iterations.md">Agent A (86)</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/B/iterations.md">Agent B (96)</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/C/iterations.md">Agent C (225)</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/D/iterations.md">Agent D (109)</a></p>
 <p><strong>中文</strong>　<a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/A/iterations.zh.md">Agent A（86 条）</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/B/iterations.zh.md">Agent B（96 条）</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/C/iterations.zh.md">Agent C（225 条）</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/D/iterations.zh.md">Agent D（109 条）</a></p>
 
-    </article>
-  </div>
+  </article>
 </main>
-<footer class="wrap">
-  <span>© 2026 Run-Ze Fan <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/LICENSE-CC-BY-4.0">CC BY 4.0</a></span>
-  <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/post.md">View Markdown</a>
+<footer>
+  <span>© 2026 Run-Ze Fan · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/LICENSE-CC-BY-4.0">CC BY 4.0</a></span>
+  <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/post.md">Markdown</a>
   <a href="#top">Back to top ↑</a>
 </footer>
+<dialog id="finder" aria-label="Search this post">
+  <form method="dialog"><input type="search" aria-label="Search this post" placeholder="Search this post" autocomplete="off"><button aria-label="Close" title="Close">×</button></form>
+  <div class="matches" data-none="No matches"></div>
+</dialog>
+<dialog id="viewer" aria-label="Enlarge illustration"><button aria-label="Close">×</button><img alt=""></dialog>
 </body>
 </html>

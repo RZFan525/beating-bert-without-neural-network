@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Beating BERT without Neural Network · Run-Ze Fan</title>
+  <title>Beating BERT without Neural Network</title>
   <meta name="author" content="Run-Ze Fan">
   <meta name="description" content="四个独立的 agent 不用神经网络，从 884 万段文字里找答案。MS MARCO 上最高 MRR@10 达到 0.370。它们是怎么做到的？">
   <meta name="color-scheme" content="light dark">
@@ -21,56 +21,74 @@
   <link rel="alternate" hreflang="x-default" href="https://rzfan525.github.io/beating-bert-without-neural-network/">
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
   <script>try{const t=localStorage.getItem('bert-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
-  <link rel="stylesheet" href="../assets/blog.css">
-  <script defer src="../assets/blog.js"></script>
+  <link rel="stylesheet" href="../assets/blog.css?v=56dba6a0c8">
+  <script defer src="../assets/blog.js?v=56dba6a0c8"></script>
 </head>
 <body id="top">
 <a class="skip" href="#article">跳到正文</a>
-<header class="bar">
-  <div class="wrap">
-    <a class="author" href="https://rzfan525.github.io/"><img src="../assets/mark.svg" width="32" height="32" alt="">Run-Ze Fan</a>
-    <nav aria-label="语言" class="languages">
-      <a href="../" lang="en" hreflang="en" >English</a>
-      <a href="./" lang="zh-CN" hreflang="zh-CN" aria-current="page">中文</a>
-    </nav>
-    <a class="github" href="https://github.com/RZFan525/beating-bert-without-neural-network" aria-label="GitHub"><img width="22" height="22" src="../assets/code.svg" alt="">GitHub<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
-    <button type="button" id="theme" aria-label="切换深色模式" title="切换深色模式" hidden>
-      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14a9 9 0 0 1-10.9-11A9 9 0 1 0 20.8 14Z"/></svg>
-      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
-    </button>
-  </div>
-  <div id="progress" aria-hidden="true"></div>
-</header>
-<main class="wrap">
-  <div class="hero columns">
-    <div class="heading">
-      <div class="eyebrow">信息检索</div>
-      <h1>Beating <em>BERT</em> <span>without Neural Network</span></h1>
-      <div class="meta"><time datetime="2026">2026</time><span>阅读约 11 分钟</span><a href="#citation">引用<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v11m-4-4 4 4 4-4"/></svg></a></div>
-    </div>
-    <a class="teaser" href="#results" title="查看完整对比">
-      <div class="metric"><span>MS MARCO</span>MRR@10 ↑</div>
-      <ul><li><span>Agent C</span><b>0.370</b><div aria-hidden="true"><i style="width:92.492%"></i></div></li><li><span>BERT Large (2019)</span><b>0.365</b><div aria-hidden="true"><i style="width:91.250%"></i></div></li><li><span>BM25 默认</span><b>0.182</b><div aria-hidden="true"><i style="width:45.525%"></i></div></li></ul>
+<header class="mast">
+  <a class="brand" href="https://rzfan525.github.io/">Run-Ze Fan's blog</a>
+  <nav class="icons" aria-label="博客导航">
+    <a href="https://github.com/RZFan525/beating-bert-without-neural-network" aria-label="GitHub 代码与实验" title="GitHub 代码与实验">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="4" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 12.5h4"/></svg>
     </a>
-  </div>
-  <div class="columns reading">
-    <aside>
-      <details class="toc" open>
-        <summary>目录</summary>
-        <nav aria-label="目录"><a href="#search">从一次搜索说起</a><a href="#results">实验成绩</a><a href="#methods">四个 agent 的做法</a><div class="agents"><a href="#agent-a" aria-label="Agent A">A</a><a href="#agent-b" aria-label="Agent B">B</a><a href="#agent-c" aria-label="Agent C">C</a><a href="#agent-d" aria-label="Agent D">D</a></div><a href="#acknowledgments">致谢</a><a href="#citation">引用</a><a href="#appendix">附录</a></nav>
-        <a class="top-link" href="#top">↑ &nbsp;回到顶部</a>
-      </details>
-    </aside>
-    <article id="article" tabindex="-1">
+    <a href="#citation" aria-label="引用本文" title="引用本文">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8H4a1 1 0 0 0-1 1v7.3L12.5 21a1.6 1.6 0 0 0 2.1 0l6.3-6.5a1.7 1.7 0 0 0 0-2.2Z"/><circle cx="7.7" cy="8.2" r="1.15"/></svg>
+    </a>
+    <a href="https://rzfan525.github.io/" aria-label="关于作者" title="关于作者">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.6-7.5 14.4-7.5 15 0"/></svg>
+    </a>
+    <button type="button" id="find" aria-label="搜索本文" title="搜索本文 (/)" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.3"/><path d="m16 16 5 5"/></svg>
+    </button>
+    <button type="button" id="theme" aria-label="切换明暗模式" title="切换明暗模式" hidden>
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14a9 9 0 0 1-10.9-11A9 9 0 1 0 20.8 14Z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>
+    </button>
+  </nav>
+</header>
+<main>
+  <header class="heading">
+    <h1>Beating BERT without Neural Network</h1>
+    <a class="language" href="../" lang="en" hreflang="en">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5.5h13M8.5 2.5v3m3.5.5c-1 5.4-4 8.3-9 11.6M5.3 8.5c1.3 3 3.6 5.1 6.4 6.8M13 21l4.5-11 4.5 11m-7.5-3.5h6"/></svg>English
+    </a>
+    <div class="meta"><time datetime="2026-12-31">2026.12.31</time><a href="#search">IR</a><span>约 11 分钟</span></div>
+  </header>
+  <nav class="contents" aria-label="文章目录">
+    <div class="contents-head">
+      <h2>文章目录</h2>
+      <a class="jump" href="#article">跳到正文 ↓</a>
+      <a class="other" href="../" hreflang="en" lang="en">English</a>
+    </div>
+    <ol><li class="level-2"><a href="#search">Heuristic Learning for Search</a></li>
+<li class="level-2"><a href="#results">到底能打到什么水平？</a></li>
+<li class="level-2"><a href="#methods">四个 agent 各自想了什么办法？</a></li>
+<li class="level-3"><a href="#agent-a">A 把 BM25 里的 IDF 换掉了</a></li>
+<li class="level-3"><a href="#agent-b">B 从问题猜答案，再从答案猜问题</a></li>
+<li class="level-3"><a href="#agent-c">C 用原词和相关词一起搜，再逐词对齐打分</a></li>
+<li class="level-3"><a href="#agent-d">D 先分题型，带着两组新词再搜一遍</a></li>
+<li class="level-2"><a href="#acknowledgments">致谢</a></li>
+<li class="level-2"><a href="#citation">引用</a></li>
+<li class="level-2"><a href="#appendix">附录</a></li>
+<li class="level-3"><a href="#environment">1. Environment and Prompts</a></li>
+<li class="level-3"><a href="#code">2. Code</a></li>
+<li class="level-3"><a href="#verify">3. 在笔记本上核对分数</a></li>
+<li class="level-3"><a href="#history">4. 四个 agent 是怎么一步步改进算法的？</a></li></ol>
+  </nav>
+  <article id="article" tabindex="-1">
 <p>Jiayi Weng 的 blog <a href="https://trinkle23897.github.io/beating-neural-nets/">Beating Neural Nets with Code</a> 带起了这波 Heuristic Learning 的热潮，大家似乎更多的聚焦在CV和Robotics领域，作为NLPer，非常好奇让frontier model不用神经网络，不用梯度下降，能否击败LLM前时代之王BERT。</p>
+<img class="sketch" src="../figures/race.svg" width="680" height="278" alt="检索程序和 BERT 一起冲向终点。">
 <p>说到启发式学习，我首先想到的BM25，一个简单的公式可以统治Information Retrieval领域这么多年，所以我觉得IR领域非常有潜力存在一个启发式学习算法来干掉Bert。</p>
 <p>果然，我的claude code + opus 5.6跑了35个小时后成功干掉了BERT。</p>
 <p>我用4个独立的agent和environment去探索。在 <a href="https://ir-datasets.com/msmarco-passage.html#msmarco-passage/dev/small">MS MARCO 段落检索</a>上，最高一次的 MRR@10 是 <strong>0.370</strong>。<a href="https://arxiv.org/pdf/1901.04085">2019 年 BERT Large 的论文成绩是 0.365</a>。当年 BERT 负责给 BM25 挑好的 1000 段文字重新排序。而我们的算法得自己从 884 万段里找。</p>
 <p>我又测试了基于BERT改进的算法ANCE (<a href="https://arxiv.org/abs/2007.00808">Approximate Nearest Neighbor Negative Contrastive Learning for Dense Text Retrieval</a>) 和 大规模预训练过的 <a href="https://github.com/FlagOpen/FlagEmbedding">BGE-base</a>。四个Agent都赢了 ANCE（0.330），其中两个还赢了 BGE-base（0.352）。</p>
-<h2 id="search">Heuristic Learning for Search</h2>
+<h2 id="search">Heuristic Learning for Search<a class="permalink" href="#search" aria-label="本节链接">#</a></h2>
 <p>先拿个例子，带大家感受一下 Heuristic Learning 在 search 里是怎么用的。</p>
 <p>上面那个跑了 35 个多小时的 agent，咱们叫它 B。我翻了翻 B 的实验计划，排在第一位的是这么一条搜索。</p>
-<blockquote class="query"><img src="../assets/search.svg" width="21" height="21" alt=""><p>how long does ups ground usually take</p></blockquote>
+<blockquote>
+<p>how long does ups ground usually take</p>
+</blockquote>
 <p>UPS 陆运一般要几天？</p>
 <p>B 先写了个 BM25。搜出来的第一条，翻译成中文是这样的。</p>
 <blockquote>
@@ -118,7 +136,7 @@
 </blockquote>
 <p>要是我在搜索这个问题，读到第一名已经足够了。所以这个题来说，agent写的启发式学习算法搜出来的比ground truth还好。</p>
 <p>这就是这次实验里 agent 在干的活。<strong>读几条搜错的结果，猜哪里出了问题，动手改代码，再拿一批题看看，改对了多少，又改错了多少。</strong> 这一圈跑完，下一步改什么，也由它自己决定。</p>
-<h2 id="results">到底能打到什么水平？</h2>
+<h2 id="results">到底能打到什么水平？<a class="permalink" href="#results" aria-label="本节链接">#</a></h2>
 <p>先说一个有点扫兴的细节。刚才那道题，满分 1 分，最后只得了 <strong>1/8 分</strong>。</p>
 <p>MS MARCO 的计分程序会从上往下找第一段被标为相关的文字。排第一得 1 分，排第二得 1/2 分，排第八得 1/8 分，前十都没找到就得零分。把所有问题的得分平均一下，就是 MRR@10。</p>
 <p>在训练集和开发集环境中迭代好，agent正式交卷时，我把四个 agent 的最终算法都锁定，再去用全部 502,939 条训练查询重新训练各自的程序，再拿出 MS MARCO 官方测试集的 6,980 道题去测试，这些题目agent没有见过。</p>
@@ -727,12 +745,12 @@
 <p>公开成绩来自 <a href="https://arxiv.org/pdf/1901.04085">BERT 重排论文</a>、Pyserini 的 <a href="https://castorini.github.io/pyserini/2cr/msmarco-v1-passage.html">MS MARCO 和 TREC DL</a>及 <a href="https://castorini.github.io/pyserini/2cr/beir.html">BEIR</a> 页面，以及 <a href="https://arxiv.org/pdf/2310.08319">RankLLaMA 论文</a> 的表 1 和表 2。BERT 重排 BM25 的结果，RankLLaMA-13B 重排 RepLLaMA 的结果。各篇论文的候选和训练流程有差异。</p>
 <p><a href="https://github.com/RZFan525/beating-bert-without-neural-network/raw/main/results/scores.csv">下载实测成绩</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/raw/main/results/published.csv">下载公开成绩</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/tree/main/results/per-query/">逐题结果</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/raw/main/results/paired.csv">配对差值和区间</a></p>
 </details>
-<h2 id="methods">四个 agent 各自想了什么办法？</h2>
+<h2 id="methods">四个 agent 各自想了什么办法？<a class="permalink" href="#methods" aria-label="本节链接">#</a></h2>
 <p>我开了四个独立的environment和 Claude Code 会话。A 和 B 拿到的文件一字不差，从空目录开始写。C 和 D 拿到同一份 BM25，做实验的要求略有不同。每个会话我只发了一句话。</p>
 <blockquote>
 <p>请完整阅读并执行当前目录的 prompt.md，实际运行实验，按约定封存后停止。</p>
 </blockquote>
-<h3 id="agent-a">A 把 BM25 里的 IDF 换掉了</h3>
+<h3 id="agent-a">A 把 BM25 里的 IDF 换掉了<a class="permalink" href="#agent-a" aria-label="本节链接">#</a></h3>
 <ol>
 <li><strong>用标注重估词权重。</strong> A 比较一个查询词在对应答案里和在全库里出现的概率，用两者的对数几率差替代 IDF。<em>much</em> 和 <em>cost</em> 在全库里差不多一样少见，搜它们时，答案也用这个词的比例却分别是 18% 和 82%，所以 <em>cost</em> 权重更高。</li>
 <li><strong>两路召回。</strong> 用新权重跑 BM25，取前 1 万段，再用统计翻译模型 IBM Model 1 补找最多 2,000 段。后者用 EM 算法从问答里学出词语的对应关系，搜 <em>dog</em> 也能找到只写了 <em>canine</em> 的段落。</li>
@@ -741,14 +759,14 @@
 <li><strong>伪相关反馈（PRF）。</strong> 先假定前 20 段都相关，从中挑 30 个词加入原查询，再搜一遍。新找到的段落也交给前面两层排序器打分。</li>
 <li><strong>局部重排。</strong> 两批结果合并排好后，A 固定此时的前十，只给第 11 名及以后的段落按反馈词的匹配程度加分。</li>
 </ol>
-<h3 id="agent-b">B 从问题猜答案，再从答案猜问题</h3>
+<h3 id="agent-b">B 从问题猜答案，再从答案猜问题<a class="permalink" href="#agent-b" aria-label="本节链接">#</a></h3>
 <ol>
 <li><strong>查询改写。</strong> B 用编辑距离找拼写变体，再用岭回归从单词和相邻词对预测答案用词。比如搜 <em>altitude</em>，就补上 <em>feet</em>、<em>sea</em>、<em>level</em>。</li>
 <li><strong>加权 BM25 召回。</strong> 根据原词在标注答案中出现的比例给它们分配权重，带上扩展词一起查倒排索引，留下前 6 万段。</li>
 <li><strong>用广义可加模型（GAM）粗排。</strong> 查询词命中了几个、彼此隔多远，各有一条从数据里学出来的打分曲线。把各项分数加起来，留下前 1 万段。</li>
 <li><strong>加入反向预测做精排。</strong> 第二个可加模型用上了前面猜 <em>UPS</em> 的办法，看每段话猜中了哪些查询词。它还参考相似问题的答案和其他候选段落，再用岭回归拟合的残差表修正排序器常犯的错误。</li>
 </ol>
-<h3 id="agent-c">C 用原词和相关词一起搜，再逐词对齐打分</h3>
+<h3 id="agent-c">C 用原词和相关词一起搜，再逐词对齐打分<a class="permalink" href="#agent-c" aria-label="本节链接">#</a></h3>
 <ol>
 <li><strong>统计纠错。</strong> 按编辑距离给罕见词找几个拼写相近的常用词，再看它们有多常见、跟其他查询词一起出现过多少次，决定要不要改。</li>
 <li><strong>联合召回。</strong> C 把原词匹配和 IBM Model 1 的翻译得分加在一起，在全库排一次，普通短查询取前 2 万段。</li>
@@ -756,7 +774,7 @@
 <li><strong>按文本重叠补找段落。</strong> C 从前 300 段出发，借助两段话共有的连续 8 个词，找出可能来自同一页的其他段落。把它们也加进来打分，留下前 100 段。</li>
 <li><strong>重排前 100 名。</strong> C 换一组专门为前 100 名学的权重，参考每段话在其他训练查询中入围和被选为答案的次数。对前 40 名里几乎相同的段落，还会单独比较那几处不同的文字，看哪段更切题。</li>
 </ol>
-<h3 id="agent-d">D 先分题型，带着两组新词再搜一遍</h3>
+<h3 id="agent-d">D 先分题型，带着两组新词再搜一遍<a class="permalink" href="#agent-d" aria-label="本节链接">#</a></h3>
 <ol>
 <li><strong>规则分类。</strong> D 根据疑问词和少量名词把常见问题分成 22 类。问谁、问地点、问价钱，用的打分参数各有不同。</li>
 <li><strong>首轮翻译检索。</strong> 用 IBM Model 1 从训练问答中学出的词和短语查倒排索引，取前 1,000 段。比如搜 <em>temperature</em>，就去找 <em>Fahrenheit</em> 和 <em>degrees Celsius</em>。</li>
@@ -764,12 +782,12 @@
 <li><strong>合并去重，用可加模型排序。</strong> D 把词语匹配、答案形式等 64 个特征分别代入分段线性函数，再把分数相加。</li>
 <li><strong>重排前 20 名。</strong> D 在训练时专门挑出排进前 20 的候选，另学一组权重。最后用它修正这 20 段的得分，决定谁排第一。</li>
 </ol>
-
-<h2 id="acknowledgments">致谢</h2>
+<hr />
+<h2 id="acknowledgments">致谢<a class="permalink" href="#acknowledgments" aria-label="本节链接">#</a></h2>
 <p>谢谢 Jiayi Weng。读完他的 <a href="https://trinkle23897.github.io/beating-neural-nets/">Beating Neural Nets with Code</a>，我就想把他在 ImageNet 上做的实验搬到搜索上试试。让几个 agent 各自做实验、选出自己最满意的版本，等代码封存后再统一重训，这些做法都借鉴了他的实验设计。四个 agent 开工前还都拿到了一份 <a href="https://trinkle23897.github.io/learning-beyond-gradients/">Learning Beyond Gradients</a> 的节选。</p>
 <p>看完四份代码，我觉得最有意思的是，A、C、D 不约而同地把检索做成了翻译。<a href="https://doi.org/10.1145/312624.312681">Berger 和 Lafferty</a> 早在 1999 年就提出了这个思路。后来，<a href="https://arxiv.org/abs/2012.08020">Leonid Boytsov</a> 也在 MS MARCO 的<strong>文档检索</strong>榜单上展示过，传统方法能跟神经网络一较高下。我们这次做的是段落检索。</p>
 <p>也谢谢 <a href="https://ir-datasets.com/msmarco-passage.html#msmarco-passage/dev/small">MS MARCO</a>、<a href="https://trec.nist.gov/data/deep.html">TREC Deep Learning</a> 和 <a href="https://arxiv.org/abs/2104.08663">BEIR</a> 背后的研究者和标注员。前面那道 UPS 的题，我和标注员选的答案不一样。可 B 能把「看答案猜问题」这个游戏玩上几十万遍，恰恰是因为有人读了几十万道这样的问题，一道一道挑出了答案。</p>
-<h2 id="citation">引用</h2>
+<h2 id="citation">引用<a class="permalink" href="#citation" aria-label="本节链接">#</a></h2>
 <p>如果这篇文章或代码对你的研究有帮助，可以用下面的 BibTeX 引用。</p>
 <div class="citation-box"><div class="code-bar">BibTeX<button type="button" id="copy" data-copied="已复制" hidden>复制</button></div><pre><code class="language-bibtex">@misc{fan2026beating,
   title  = {Beating BERT without Neural Network},
@@ -778,24 +796,28 @@
   url    = {https://rzfan525.github.io/beating-bert-without-neural-network/}
 }
 </code></pre></div>
-<h2 id="appendix">附录</h2>
-<h3 id="environment">1. Environment and Prompts</h3>
+<h2 id="appendix">附录<a class="permalink" href="#appendix" aria-label="本节链接">#</a></h2>
+<h3 id="environment">1. Environment and Prompts<a class="permalink" href="#environment" aria-label="本节链接">#</a></h3>
 <p><a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/experiment/README.zh.md">四组实验环境与配置</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/experiment/kit/prompts/seed.md">A 和 B 的 Prompt</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/experiment/kit/prompts/extended.md">C 的 Prompt</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/experiment/kit/prompts/revised.md">D 的 Prompt</a></p>
-<h3 id="code">2. Code</h3>
+<h3 id="code">2. Code<a class="permalink" href="#code" aria-label="本节链接">#</a></h3>
 <p><a href="https://github.com/RZFan525/beating-bert-without-neural-network/tree/main/programs/A/program">Agent A 源码</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/tree/main/programs/B/program">Agent B 源码</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/tree/main/programs/C/program">Agent C 源码</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/tree/main/programs/D/program">Agent D 源码</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/README.md">运行说明</a></p>
-<h3 id="verify">3. 在笔记本上核对分数</h3>
+<h3 id="verify">3. 在笔记本上核对分数<a class="permalink" href="#verify" aria-label="本节链接">#</a></h3>
 <p><a href="https://github.com/RZFan525/beating-bert-without-neural-network/raw/main/verify.zip">下载核对脚本和逐题数据</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/results/README.zh.md">核对说明</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/results/tables.zh.md">完整实验结果</a></p>
-<h3 id="history">4. 四个 agent 是怎么一步步改进算法的？</h3>
+<h3 id="history">4. 四个 agent 是怎么一步步改进算法的？<a class="permalink" href="#history" aria-label="本节链接">#</a></h3>
 <p><strong>中文</strong>　<a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/A/iterations.zh.md">Agent A（86 条）</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/B/iterations.zh.md">Agent B（96 条）</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/C/iterations.zh.md">Agent C（225 条）</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/D/iterations.zh.md">Agent D（109 条）</a></p>
 <p><strong>English</strong>　<a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/A/iterations.md">Agent A (86)</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/B/iterations.md">Agent B (96)</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/C/iterations.md">Agent C (225)</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/D/iterations.md">Agent D (109)</a></p>
 
-    </article>
-  </div>
+  </article>
 </main>
-<footer class="wrap">
-  <span>© 2026 Run-Ze Fan <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/LICENSE-CC-BY-4.0">CC BY 4.0</a></span>
-  <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/post.zh.md">查看 Markdown</a>
+<footer>
+  <span>© 2026 Run-Ze Fan · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/LICENSE-CC-BY-4.0">CC BY 4.0</a></span>
+  <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/post.zh.md">Markdown</a>
   <a href="#top">回到顶部 ↑</a>
 </footer>
+<dialog id="finder" aria-label="搜索本文">
+  <form method="dialog"><input type="search" aria-label="搜索本文" placeholder="搜索本文" autocomplete="off"><button aria-label="关闭" title="关闭">×</button></form>
+  <div class="matches" data-none="没有找到匹配的段落"></div>
+</dialog>
+<dialog id="viewer" aria-label="放大插图"><button aria-label="关闭">×</button><img alt=""></dialog>
 </body>
 </html>
