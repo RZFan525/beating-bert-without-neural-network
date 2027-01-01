@@ -109,9 +109,12 @@ def render(zh, output, revision):
 
 
 if __name__ == "__main__":
+    # Give both language links the same cache key whenever either page changes.
+    inputs = [Path(__file__), HERE / "layout.html", ROOT / "post.md", ROOT / "post.zh.md",
+              ROOT / "results/tables.md", ROOT / "results/tables.zh.md",
+              OUT / "assets/blog.css", OUT / "assets/blog.js", OUT / "assets/mark.svg"]
+    version = sha256(b"".join(path.read_bytes() for path in inputs)).hexdigest()[:10]
     # The gh-pages branch serves docs/. Keep a complete copy at the main branch root.
-    version = sha256(b"".join((OUT / "assets" / file).read_bytes()
-                              for file in ("blog.css", "blog.js", "mark.svg"))).hexdigest()[:10]
     for directory in (ROOT, OUT):
         for chinese in (False, True):
             render(chinese, directory, version)
