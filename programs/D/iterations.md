@@ -2,7 +2,7 @@
 
 Suppose you ask two questions at once and most of the top results answer the first one. What happens if you let those results vote? **T65** explains how the second answer gets pushed down. In **T85**, voting made a comeback for statements.
 
-[中文](iterations.zh.md) · [Method](README.md) · [Final code](program/) · [Full results](../../results/tables.zh.md) · [All four histories](../README.md#iteration-histories)
+[中文](iterations.zh.md) · [Method](README.md) · [Final code](program/) · [Full results](../../results/tables.md) · [All four histories](../README.md#iteration-histories)
 
 **How to read the scores**
 D initially used 419,218 queries to learn word correspondences, 63,964 to learn ranking and 9,757 for validation. Later it used cross-fitting to enlarge the training sample. A score means MRR@10 unless another metric is named. The earlier the first labeled answer appears, the higher the score. Compare numbers within each experiment, since the queries, collections and shortlist sizes change.

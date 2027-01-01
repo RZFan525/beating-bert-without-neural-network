@@ -2,7 +2,7 @@
 
 Ask about week six and get a passage about week seven. In **T119**, C realized that a very similar word could give away a wrong answer. A second clue kept C busy from **T28** to **T200**. How often had a passage looked like the answer to an earlier question, only for a different passage to get the label?
 
-[中文](iterations.zh.md) · [Method](README.md) · [Final code](program/) · [Full results](../../results/tables.zh.md) · [All four histories](../README.md#iteration-histories)
+[中文](iterations.zh.md) · [Method](README.md) · [Final code](program/) · [Full results](../../results/tables.md) · [All four histories](../README.md#iteration-histories)
 
 **How to read the scores**
 C set aside 10,000 training queries for routine comparisons and used cross-fitting to detect small changes. T200 cross-validated the final weights within that holdout. T222 reports the finished program's score on a separate set of 10,000 internal development queries. A score means MRR@10 unless another metric is named. The earlier the first labeled answer appears, the higher the score. Compare numbers within each experiment, since the queries, collections and shortlist sizes change.

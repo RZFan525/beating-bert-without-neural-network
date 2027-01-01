@@ -2,7 +2,7 @@
 
 Read a passage and pick the word you think someone typed into the search box. B tried this in **T14**. By **T89** it had found an exception. When the whole collection consists of questions, the searcher may want another way to ask the very same thing.
 
-[中文](iterations.zh.md) · [Method](README.md) · [Final code](program/) · [Full results](../../results/tables.zh.md) · [All four histories](../README.md#iteration-histories)
+[中文](iterations.zh.md) · [Method](README.md) · [Final code](program/) · [Full results](../../results/tables.md) · [All four histories](../README.md#iteration-histories)
 
 **How to read the scores**
 B compared versions mainly on the internal development set. It also tested smaller candidate lists and tasks it built from the training collection. A score means MRR@10 unless another metric is named. The earlier the first labeled answer appears, the higher the score. Compare numbers within each experiment, since the queries, collections and shortlist sizes change.

@@ -2,7 +2,7 @@
 
 The words *long* and *cost* occur about equally often in the collection. Yet when someone searches for one of them, *cost* is several times as likely to appear in the answer. A already had two ranking stages working before it went back to change the price of a word in **T66**.
 
-[中文](iterations.zh.md) · [Method](README.md) · [Final code](program/) · [Full results](../../results/tables.zh.md) · [All four histories](../README.md#iteration-histories)
+[中文](iterations.zh.md) · [Method](README.md) · [Final code](program/) · [Full results](../../results/tables.md) · [All four histories](../README.md#iteration-histories)
 
 **How to read the scores**
 A initially used the internal development set for comparisons. From T5 on, it set aside separate training queries to tune parameters. A score means MRR@10 unless another metric is named. The earlier the first labeled answer appears, the higher the score. Compare numbers within each experiment, since the queries, collections and shortlist sizes change.

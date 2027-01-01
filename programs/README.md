@@ -13,7 +13,7 @@ All four have the same interface: `fit` learns from labeled queries, `build` ind
 
 ## Iteration histories
 
-Each entry summarizes one numbered experiment or diagnostic from the original dashboard. The four histories document changes, failed attempts and corrections. Scores in these notes come from development experiments. See the [results](../results/tables.zh.md) for the final evaluation.
+Each entry summarizes one numbered experiment or diagnostic from the original dashboard. The four histories document changes, failed attempts and corrections. Scores in these notes come from development experiments. See the [results](../results/tables.md) for the final evaluation.
 
 **English**　[Agent A (86)](A/iterations.md) · [Agent B (96)](B/iterations.md) · [Agent C (225)](C/iterations.md) · [Agent D (109)](D/iterations.md)
 

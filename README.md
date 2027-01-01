@@ -6,7 +6,7 @@ Four coding agents independently built passage retrievers without neural network
 |:--|:--|:--|
 | 1 | [Environment and prompts](experiment/) | [四组环境、原始 prompt 和起点](experiment/README.zh.md) |
 | 2 | [Code and methods](programs/) | [A](programs/A/program/) · [B](programs/B/program/) · [C](programs/C/program/) · [D](programs/D/program/) · [对照系统](baselines/) |
-| 3 | [Verify the results](results/) | [笔记本核对指南](results/README.zh.md) · [完整成绩](results/tables.zh.md) · [核对包](verify.zip) |
+| 3 | [Verify the results](results/) · [Full results](results/tables.md) | [笔记本核对指南](results/README.zh.md) · [完整成绩](results/tables.zh.md) · [核对包](verify.zip) |
 | 4 | **Iteration histories** · [Agent A (86)](programs/A/iterations.md) · [Agent B (96)](programs/B/iterations.md) · [Agent C (225)](programs/C/iterations.md) · [Agent D (109)](programs/D/iterations.md) | **迭代记录** · [Agent A（86 条）](programs/A/iterations.zh.md) · [Agent B（96 条）](programs/B/iterations.zh.md) · [Agent C（225 条）](programs/C/iterations.zh.md) · [Agent D（109 条）](programs/D/iterations.zh.md) |
 
 ## Check the numbers on a laptop

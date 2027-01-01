@@ -1,6 +1,6 @@
 # Verify the results on a laptop
 
-[中文](README.zh.md) · [All tables](tables.zh.md) · [Check package](../verify.zip) · [All scores](scores.csv) · [Queries](per-query/) · [Paired intervals](paired.csv)
+[中文](README.zh.md) · [All tables](tables.md) · [Check package](../verify.zip) · [All scores](scores.csv) · [Queries](per-query/) · [Paired intervals](paired.csv)
 
 Run `python3 verify.py` in the repository root, or unzip the check package and run it there with Python 3.10+. The program uses only the standard library. It reconstructs MRR@10, nDCG@10, Recall@100, Recall@1000 and Success@5 from numerical rank information. It also checks each set of saved scores against the separate trec_eval evaluation, the 13-dataset BEIR macro averages and the MS MARCO scores excluding 51 queries also seen in training. It does not train a model or re-run retrieval.
 
