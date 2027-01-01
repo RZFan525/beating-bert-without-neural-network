@@ -29,10 +29,10 @@
   <link rel="alternate" hreflang="en" href="https://rzfan525.github.io/beating-bert-without-neural-network/">
   <link rel="alternate" hreflang="zh-CN" href="https://rzfan525.github.io/beating-bert-without-neural-network/zh/">
   <link rel="alternate" hreflang="x-default" href="https://rzfan525.github.io/beating-bert-without-neural-network/">
-  <link rel="icon" href="../docs/assets/mark.svg?v=d6177d52fd" type="image/svg+xml">
+  <link rel="icon" href="../docs/assets/mark.svg?v=ff2b98369f" type="image/svg+xml">
   <script>try{const t=localStorage.getItem('bert-theme');document.documentElement.dataset.theme=t==='light'||t==='dark'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
-  <link rel="stylesheet" href="../docs/assets/blog.css?v=d6177d52fd">
-  <script defer src="../docs/assets/blog.js?v=d6177d52fd"></script>
+  <link rel="stylesheet" href="../docs/assets/blog.css?v=ff2b98369f">
+  <script defer src="../docs/assets/blog.js?v=ff2b98369f"></script>
 </head>
 <body id="top">
 <a class="skip" href="#article">跳到正文</a>
@@ -60,7 +60,7 @@
     </nav>
     <nav class="languages" aria-label="语言">
       <span lang="zh-CN" aria-current="page">中文</span>
-      <a href="../?v=d6177d52fd" target="_self" lang="en" hreflang="en">EN</a>
+      <a href="../?v=ff2b98369f" target="_self" lang="en" hreflang="en">EN</a>
     </nav>
   </div>
   <div class="progress" aria-hidden="true"></div>
@@ -94,7 +94,7 @@
       </details>
     </nav>
     <article id="article" tabindex="-1">
-<p>Jiayi Weng 的 blog <a href="https://trinkle23897.github.io/beating-neural-nets/" target="_blank" rel="noopener noreferrer">Beating Neural Nets with Code</a> 带起了这波 Heuristic Learning 的热潮，大家似乎更多的聚焦在CV和Robotics领域，作为NLPer，非常好奇让frontier model不用神经网络，不用梯度下降，能否击败LLM前时代之王BERT。</p>
+<p>Jiayi Weng 的 blog <a href="https://trinkle23897.github.io/beating-neural-nets/#zh" target="_blank" rel="noopener noreferrer">Beating Neural Nets with Code</a> 带起了这波 Heuristic Learning 的热潮，大家似乎更多的聚焦在CV和Robotics领域，作为NLPer，非常好奇让frontier model不用神经网络，不用梯度下降，能否击败LLM前时代之王BERT。</p>
 <p>说到启发式学习，我首先想到的BM25，一个简单的公式可以统治Information Retrieval领域这么多年，所以我觉得IR领域非常有潜力存在一个启发式学习算法来干掉Bert。</p>
 <p>果然，我的claude code + opus 5.6跑了35个小时后成功干掉了BERT。</p>
 <p>我用4个独立的agent和environment去探索。在 <a href="https://ir-datasets.com/msmarco-passage.html#msmarco-passage/dev/small" target="_blank" rel="noopener noreferrer">MS MARCO 段落检索</a>上，最高一次的 MRR@10 是 <strong>0.370</strong>。<a href="https://arxiv.org/pdf/1901.04085" target="_blank" rel="noopener noreferrer">2019 年 BERT Large 的论文成绩是 0.365</a>。当年 BERT 负责给 BM25 挑好的 1000 段文字重新排序。而我们的算法得自己从 884 万段里找。</p>
@@ -156,7 +156,7 @@
 <p>先说一个有点扫兴的细节。刚才那道题，满分 1 分，最后只得了 <strong>1/8 分</strong>。</p>
 <p>MS MARCO 的计分程序会从上往下找第一段被标为相关的文字。排第一得 1 分，排第二得 1/2 分，排第八得 1/8 分，前十都没找到就得零分。把所有问题的得分平均一下，就是 MRR@10。</p>
 <p>在训练集和开发集环境中迭代好，agent正式交卷时，我把四个 agent 的最终算法都锁定，再去用全部 502,939 条训练查询重新训练各自的程序，再拿出 MS MARCO 官方测试集的 6,980 道题去测试，这些题目agent没有见过。</p>
-<picture><source media="(max-width: 545px)" srcset="../docs/figures/overview-small.zh.svg?v=d6177d52fd" width="392" height="666"><img src="../docs/figures/overview.zh.svg?v=d6177d52fd" width="652" height="666" alt="按 MS MARCO MRR@10 排序，C 得到 0.370，实测 BERT Large 为 0.369，BERT Base 为 0.349。BEIR-13 平均 Recall@100 分别为 0.633、0.654、0.652，四个 agent 中 B 最高，为 0.669。"></picture>
+<picture><source media="(max-width: 545px)" srcset="../docs/figures/overview-small.zh.svg?v=ff2b98369f" width="392" height="666"><img src="../docs/figures/overview.zh.svg?v=ff2b98369f" width="652" height="666" alt="按 MS MARCO MRR@10 排序，C 得到 0.370，实测 BERT Large 为 0.369，BERT Base 为 0.349。BEIR-13 平均 Recall@100 分别为 0.633、0.654、0.652，四个 agent 中 B 最高，为 0.669。"></picture>
 <p class="caption">左边看第一条被标为相关的结果排得有多靠前。右边看 Recall@100。假如一道题有 10 篇相关文档，前 100 条结果里找到了 7 篇，这道题就得 0.7 分。我们先在每个数据集内取平均，再对 <a href="https://arxiv.org/abs/2104.08663" target="_blank" rel="noopener noreferrer">BEIR</a> 的 13 个数据集等权平均。两列都越高越好，分数只在同一列里比。</p>
 <p>看到这个结果，我最先想问的是，BM25 要是好好调一下，能追上来多少？</p>
 <p>我们真调了。试了 255 组参数，BM25 从 0.182 涨到 0.192。再让它从搜出来的前几篇里挑点词，带回去重搜一遍，这个办法叫 RM3。又试了 80 组，最后是 0.191。四个 agent 里，分数最低的 A 也有 0.342。</p>
@@ -869,7 +869,7 @@
 </ol>
 <hr />
 <h2 id="acknowledgments">致谢<a class="permalink" href="#acknowledgments" aria-label="本节链接">#</a></h2>
-<p>感谢 Jiayi Weng。读完他的 <a href="https://trinkle23897.github.io/beating-neural-nets/" target="_blank" rel="noopener noreferrer">Beating Neural Nets with Code</a>，我就想把他这套方案搬到 search 场景试试。让几个 agent 各自做实验、选出自己最满意的版本，等代码封存后再统一测试，这些做法都借鉴了他的实验设计。四个 agent 开工前还都拿到了一份 <a href="https://trinkle23897.github.io/learning-beyond-gradients/" target="_blank" rel="noopener noreferrer">Learning Beyond Gradients</a> 的节选。</p>
+<p>感谢 Jiayi Weng。读完他的 <a href="https://trinkle23897.github.io/beating-neural-nets/#zh" target="_blank" rel="noopener noreferrer">Beating Neural Nets with Code</a>，我就想把他这套方案搬到 search 场景试试。让几个 agent 各自做实验、选出自己最满意的版本，等代码封存后再统一测试，这些做法都借鉴了他的实验设计。四个 agent 开工前还都拿到了一份 <a href="https://trinkle23897.github.io/learning-beyond-gradients/#zh" target="_blank" rel="noopener noreferrer">Learning Beyond Gradients</a> 的节选。</p>
 <p>看完四份代码，我觉得最有意思的是，A、C、D 不约而同地把检索做成了翻译。<a href="https://doi.org/10.1145/312624.312681" target="_blank" rel="noopener noreferrer">Berger 和 Lafferty</a> 早在 1999 年就提出了这个思路。后来，<a href="https://arxiv.org/abs/2012.08020" target="_blank" rel="noopener noreferrer">Leonid Boytsov</a> 也在 MS MARCO 的<strong>文档检索</strong>榜单上展示过，传统方法能跟神经网络一较高下。我们这次做的是段落检索。</p>
 <p>也谢谢 <a href="https://ir-datasets.com/msmarco-passage.html#msmarco-passage/dev/small" target="_blank" rel="noopener noreferrer">MS MARCO</a>、<a href="https://trec.nist.gov/data/deep.html" target="_blank" rel="noopener noreferrer">TREC Deep Learning</a> 和 <a href="https://arxiv.org/abs/2104.08663" target="_blank" rel="noopener noreferrer">BEIR</a> 背后的作者们。前面那道 UPS 的题，我和 ground truth 选的答案不一样。可 B 能把「看答案猜问题」这个游戏玩上几十万遍，恰恰是因为有人读了几十万道这样的问题，一道一道挑出了答案。</p>
 <h2 id="citation">引用<a class="permalink" href="#citation" aria-label="本节链接">#</a></h2>

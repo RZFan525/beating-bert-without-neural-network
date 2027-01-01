@@ -29,10 +29,10 @@
   <link rel="alternate" hreflang="en" href="https://rzfan525.github.io/beating-bert-without-neural-network/">
   <link rel="alternate" hreflang="zh-CN" href="https://rzfan525.github.io/beating-bert-without-neural-network/zh/">
   <link rel="alternate" hreflang="x-default" href="https://rzfan525.github.io/beating-bert-without-neural-network/">
-  <link rel="icon" href="./assets/mark.svg?v=d6177d52fd" type="image/svg+xml">
+  <link rel="icon" href="./assets/mark.svg?v=ff2b98369f" type="image/svg+xml">
   <script>try{const t=localStorage.getItem('bert-theme');document.documentElement.dataset.theme=t==='light'||t==='dark'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
-  <link rel="stylesheet" href="./assets/blog.css?v=d6177d52fd">
-  <script defer src="./assets/blog.js?v=d6177d52fd"></script>
+  <link rel="stylesheet" href="./assets/blog.css?v=ff2b98369f">
+  <script defer src="./assets/blog.js?v=ff2b98369f"></script>
 </head>
 <body id="top">
 <a class="skip" href="#article">Skip to article</a>
@@ -60,7 +60,7 @@
     </nav>
     <nav class="languages" aria-label="Language">
       <span lang="en" aria-current="page">EN</span>
-      <a href="./zh/?v=d6177d52fd" target="_self" lang="zh-CN" hreflang="zh-CN">中文</a>
+      <a href="./zh/?v=ff2b98369f" target="_self" lang="zh-CN" hreflang="zh-CN">中文</a>
     </nav>
   </div>
   <div class="progress" aria-hidden="true"></div>
@@ -94,7 +94,7 @@
       </details>
     </nav>
     <article id="article" tabindex="-1">
-<p>Jiayi Weng’s blog post <a href="https://trinkle23897.github.io/beating-neural-nets/" target="_blank" rel="noopener noreferrer">Beating Neural Nets with Code</a> kicked off a wave of interest in Heuristic Learning. Most of the excitement seemed to be in computer vision and robotics. I work in NLP, so I had a question. Could a frontier model write a program that beats BERT, the reigning champ of the pre-LLM era, without using neural networks or gradient descent?</p>
+<p>Jiayi Weng’s blog post <a href="https://trinkle23897.github.io/beating-neural-nets/#en" target="_blank" rel="noopener noreferrer">Beating Neural Nets with Code</a> kicked off a wave of interest in Heuristic Learning. Most of the excitement seemed to be in computer vision and robotics. I work in NLP, so I had a question. Could a frontier model write a program that beats BERT, the reigning champ of the pre-LLM era, without using neural networks or gradient descent?</p>
 <p>The first thing that came to mind was BM25. If one simple formula could dominate information retrieval for that many years, search seemed like a pretty good place to look for a heuristic that could beat BERT.</p>
 <p>Sure enough, 35 hours into a run of Claude Code with Opus 5.6, I had a program that beat BERT.</p>
 <p>I let four agents explore independently, each in its own environment. On <a href="https://ir-datasets.com/msmarco-passage.html#msmarco-passage/dev/small" target="_blank" rel="noopener noreferrer">MS MARCO passage retrieval</a>, the best run scored <strong>0.370</strong> on MRR@10. <a href="https://arxiv.org/pdf/1901.04085" target="_blank" rel="noopener noreferrer">The 2019 paper reported 0.365 for BERT Large</a>. Back then, BERT got to rerank 1,000 passages that BM25 had picked out for it. Our programs had to find those passages themselves, out of 8.84 million.</p>
@@ -156,7 +156,7 @@
 <p>A small disappointment first. Out of a possible one point, that UPS result earned us <strong>1/8 of a point</strong>.</p>
 <p>MS MARCO’s scorer works its way down the list until it finds the first passage labeled relevant. First place earns 1 point, second earns 1/2, eighth earns 1/8. Miss the top ten and you get zero. Average those scores over all the queries and you have MRR@10.</p>
 <p>Once the agents had finished experimenting on their training and development splits, I froze all four programs and retrained each one on the full set of 502,939 training queries. Then I tested them on the 6,980 queries in MS MARCO’s official development set, which I’d kept from the agents throughout the experiment.</p>
-<picture><source media="(max-width: 545px)" srcset="./figures/overview-small.svg?v=d6177d52fd" width="392" height="666"><img src="./figures/overview.svg?v=d6177d52fd" width="652" height="666" alt="On MS MARCO, C scored 0.370 MRR@10, BERT Large scored 0.369 and BERT Base scored 0.349 in our runs. Their mean Recall@100 on BEIR-13 was 0.633, 0.654 and 0.652, respectively. B led the four agents with 0.669."></picture>
+<picture><source media="(max-width: 545px)" srcset="./figures/overview-small.svg?v=ff2b98369f" width="392" height="666"><img src="./figures/overview.svg?v=ff2b98369f" width="652" height="666" alt="On MS MARCO, C scored 0.370 MRR@10, BERT Large scored 0.369 and BERT Base scored 0.349 in our runs. Their mean Recall@100 on BEIR-13 was 0.633, 0.654 and 0.652, respectively. B led the four agents with 0.669."></picture>
 <p class="caption">The left column tells you how high the first relevant result ranked. The right column shows Recall@100. If a query has ten relevant documents and seven make the top 100, that query scores 0.7. We average over the queries in each dataset, then give each of the 13 <a href="https://arxiv.org/abs/2104.08663" target="_blank" rel="noopener noreferrer">BEIR</a> datasets equal weight. Higher is better in both columns. Compare scores within each column.</p>
 <p>The first thing I wanted to know when I saw this chart was how much of the gap we could close just by tuning BM25.</p>
 <p>So we tried it. After 255 parameter settings, BM25 went from 0.182 to 0.192. Then we let it pick a few words from the top results and run the search again, a technique called RM3. Another 80 settings got us to 0.191. Even A, the lowest-scoring agent, got 0.342.</p>
@@ -869,7 +869,7 @@
 </ol>
 <hr />
 <h2 id="acknowledgments">Acknowledgments<a class="permalink" href="#acknowledgments" aria-label="Link to section">#</a></h2>
-<p>Thanks to Jiayi Weng. After reading his post <a href="https://trinkle23897.github.io/beating-neural-nets/" target="_blank" rel="noopener noreferrer">Beating Neural Nets with Code</a>, I wanted to see how his approach would work for search. I borrowed his experimental setup, too. Each agent ran its own experiments and picked the version it liked best. Once the code was frozen, I ran all four programs through the same tests. Each agent also got an excerpt from <a href="https://trinkle23897.github.io/learning-beyond-gradients/" target="_blank" rel="noopener noreferrer">Learning Beyond Gradients</a> before it started.</p>
+<p>Thanks to Jiayi Weng. After reading his post <a href="https://trinkle23897.github.io/beating-neural-nets/#en" target="_blank" rel="noopener noreferrer">Beating Neural Nets with Code</a>, I wanted to see how his approach would work for search. I borrowed his experimental setup, too. Each agent ran its own experiments and picked the version it liked best. Once the code was frozen, I ran all four programs through the same tests. Each agent also got an excerpt from <a href="https://trinkle23897.github.io/learning-beyond-gradients/#en" target="_blank" rel="noopener noreferrer">Learning Beyond Gradients</a> before it started.</p>
 <p>What struck me most when I read through the four programs was that A, C and D had independently decided to treat retrieval as translation. <a href="https://doi.org/10.1145/312624.312681" target="_blank" rel="noopener noreferrer">Berger and Lafferty</a> proposed that idea back in 1999. Later, <a href="https://arxiv.org/abs/2012.08020" target="_blank" rel="noopener noreferrer">Leonid Boytsov</a> showed that traditional methods could hold their own against neural networks on the MS MARCO <strong>document retrieval</strong> leaderboard. Our experiment was on passage retrieval.</p>
 <p>Thanks also to the authors of <a href="https://ir-datasets.com/msmarco-passage.html#msmarco-passage/dev/small" target="_blank" rel="noopener noreferrer">MS MARCO</a>, <a href="https://trec.nist.gov/data/deep.html" target="_blank" rel="noopener noreferrer">TREC Deep Learning</a> and <a href="https://arxiv.org/abs/2104.08663" target="_blank" rel="noopener noreferrer">BEIR</a>. For that UPS query, I picked a different answer from the one labeled as ground truth. But B got to play “guess the question” hundreds of thousands of times because people had read that many questions and picked out answers, one at a time.</p>
 <h2 id="citation">Citation<a class="permalink" href="#citation" aria-label="Link to section">#</a></h2>

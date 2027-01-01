@@ -2,7 +2,7 @@
 
 [English](post.md)
 
-Jiayi Weng 的 blog [Beating Neural Nets with Code](https://trinkle23897.github.io/beating-neural-nets/) 带起了这波 Heuristic Learning 的热潮，大家似乎更多的聚焦在CV和Robotics领域，作为NLPer，非常好奇让frontier model不用神经网络，不用梯度下降，能否击败LLM前时代之王BERT。
+Jiayi Weng 的 blog [Beating Neural Nets with Code](https://trinkle23897.github.io/beating-neural-nets/#zh) 带起了这波 Heuristic Learning 的热潮，大家似乎更多的聚焦在CV和Robotics领域，作为NLPer，非常好奇让frontier model不用神经网络，不用梯度下降，能否击败LLM前时代之王BERT。
 
 说到启发式学习，我首先想到的BM25，一个简单的公式可以统治Information Retrieval领域这么多年，所以我觉得IR领域非常有潜力存在一个启发式学习算法来干掉Bert。
 
@@ -165,7 +165,7 @@ MS MARCO 的计分程序会从上往下找第一段被标为相关的文字。�
 
 ## 致谢
 
-感谢 Jiayi Weng。读完他的 [Beating Neural Nets with Code](https://trinkle23897.github.io/beating-neural-nets/)，我就想把他这套方案搬到 search 场景试试。让几个 agent 各自做实验、选出自己最满意的版本，等代码封存后再统一测试，这些做法都借鉴了他的实验设计。四个 agent 开工前还都拿到了一份 [Learning Beyond Gradients](https://trinkle23897.github.io/learning-beyond-gradients/) 的节选。
+感谢 Jiayi Weng。读完他的 [Beating Neural Nets with Code](https://trinkle23897.github.io/beating-neural-nets/#zh)，我就想把他这套方案搬到 search 场景试试。让几个 agent 各自做实验、选出自己最满意的版本，等代码封存后再统一测试，这些做法都借鉴了他的实验设计。四个 agent 开工前还都拿到了一份 [Learning Beyond Gradients](https://trinkle23897.github.io/learning-beyond-gradients/#zh) 的节选。
 
 看完四份代码，我觉得最有意思的是，A、C、D 不约而同地把检索做成了翻译。[Berger 和 Lafferty](https://doi.org/10.1145/312624.312681) 早在 1999 年就提出了这个思路。后来，[Leonid Boytsov](https://arxiv.org/abs/2012.08020) 也在 MS MARCO 的**文档检索**榜单上展示过，传统方法能跟神经网络一较高下。我们这次做的是段落检索。
 

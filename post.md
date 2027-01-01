@@ -2,7 +2,7 @@
 
 [中文](post.zh.md)
 
-Jiayi Weng’s blog post [Beating Neural Nets with Code](https://trinkle23897.github.io/beating-neural-nets/) kicked off a wave of interest in Heuristic Learning. Most of the excitement seemed to be in computer vision and robotics. I work in NLP, so I had a question. Could a frontier model write a program that beats BERT, the reigning champ of the pre-LLM era, without using neural networks or gradient descent?
+Jiayi Weng’s blog post [Beating Neural Nets with Code](https://trinkle23897.github.io/beating-neural-nets/#en) kicked off a wave of interest in Heuristic Learning. Most of the excitement seemed to be in computer vision and robotics. I work in NLP, so I had a question. Could a frontier model write a program that beats BERT, the reigning champ of the pre-LLM era, without using neural networks or gradient descent?
 
 The first thing that came to mind was BM25. If one simple formula could dominate information retrieval for that many years, search seemed like a pretty good place to look for a heuristic that could beat BERT.
 
@@ -163,7 +163,7 @@ I started four separate Claude Code sessions, each in its own environment. A and
 
 ## Acknowledgments
 
-Thanks to Jiayi Weng. After reading his post [Beating Neural Nets with Code](https://trinkle23897.github.io/beating-neural-nets/), I wanted to see how his approach would work for search. I borrowed his experimental setup, too. Each agent ran its own experiments and picked the version it liked best. Once the code was frozen, I ran all four programs through the same tests. Each agent also got an excerpt from [Learning Beyond Gradients](https://trinkle23897.github.io/learning-beyond-gradients/) before it started.
+Thanks to Jiayi Weng. After reading his post [Beating Neural Nets with Code](https://trinkle23897.github.io/beating-neural-nets/#en), I wanted to see how his approach would work for search. I borrowed his experimental setup, too. Each agent ran its own experiments and picked the version it liked best. Once the code was frozen, I ran all four programs through the same tests. Each agent also got an excerpt from [Learning Beyond Gradients](https://trinkle23897.github.io/learning-beyond-gradients/#en) before it started.
 
 What struck me most when I read through the four programs was that A, C and D had independently decided to treat retrieval as translation. [Berger and Lafferty](https://doi.org/10.1145/312624.312681) proposed that idea back in 1999. Later, [Leonid Boytsov](https://arxiv.org/abs/2012.08020) showed that traditional methods could hold their own against neural networks on the MS MARCO **document retrieval** leaderboard. Our experiment was on passage retrieval.
 
