@@ -68,7 +68,7 @@ def render(zh):
     body = body.replace("<hr />", "")
     body = re.sub(r'<p><em>(.+?)</em></p>', r'<p class="caption">\1</p>', body)
     body = re.sub(r'<blockquote>\s*<p>(how long does ups ground usually take)</p>\s*</blockquote>',
-                  r'<blockquote class="query"><p>\1</p></blockquote>', body)
+                  rf'<blockquote class="query"><img src="{base}assets/search.svg" width="21" height="21" alt=""><p>\1</p></blockquote>', body)
     body = body.replace('<pre><code class="language-bibtex">',
                         '<div class="citation-box"><div class="code-bar">BibTeX'
                         f'<button type="button" id="copy" data-copied="{t("Copied", "已复制")}" hidden>'
