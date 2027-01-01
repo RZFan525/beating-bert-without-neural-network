@@ -99,8 +99,8 @@ def render(zh, output, revision):
         zoom=t("Enlarge illustration", "放大插图"), body=body, top=t("Back to top", "回到顶部"),
         source_href=REPO + f"/blob/main/post{suffix}.md",
         license=REPO + "/blob/main/LICENSE-CC-BY-4.0")
-    # Apply to both template and Markdown links, leaving in-page navigation alone.
-    page = re.sub(r'<a\b[^>]*?\bhref="(?!#)[^"]+"',
+    # Keep the relative language switch and section links in the current tab.
+    page = re.sub(r'<a\b[^>]*?\bhref="https?://[^"]+"',
                   r'\g<0> target="_blank" rel="noopener noreferrer"', page)
     dest = (output / "zh" if zh else output) / "index.html"
     dest.parent.mkdir(parents=True, exist_ok=True)

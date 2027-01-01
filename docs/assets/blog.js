@@ -16,7 +16,7 @@
   if (location.protocol === "file:") language.href += "index.html";
   const other = root.dataset.article === "en" ? "zh" : "en";
   if (query === other || location.hash === "#" + other) {
-    location.replace(language.href + (query === other ? location.hash : ""));
+    location.replace(language.href);
     return;
   }
   theme.hidden = false;
@@ -76,10 +76,6 @@
       } else toc.scrollTop = 0;
       last = at;
     }
-    // Use matching section IDs for the two translations, including the expanded scores.
-    const belowIntro = $("#article").getBoundingClientRect().top < top;
-    const target = viewing && region.top <= top + 56 ? "scores" : (heads[at]?.id || (belowIntro ? "article" : ""));
-    if (language.hash.slice(1) !== target) language.hash = target;
   }
   function schedule() {
     if (!queued) requestAnimationFrame(reading);

@@ -1,6 +1,6 @@
 # Editing the bilingual post
 
-The English and Chinese articles come from [post.md](../post.md) and [post.zh.md](../post.zh.md). Their shared heading anchors let a reader switch languages within a section. The outline uses the headings from each article. The figures live under [docs/figures](../docs/figures/) and both result tables come from [results](../results/).
+The English and Chinese articles come from [post.md](../post.md) and [post.zh.md](../post.zh.md). Switching languages opens the other article at the top in the same tab. The outline uses the headings from each article. The figures live under [docs/figures](../docs/figures/) and both result tables come from [results](../results/).
 
 ## Build and preview
 
