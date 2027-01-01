@@ -92,10 +92,10 @@ The [MIT License](LICENSE) covers our code and result files. The article and its
 Thanks to Jiayi Weng for [Beating Neural Nets with Code](https://trinkle23897.github.io/beating-neural-nets/), and to the MS MARCO, TREC Deep Learning and BEIR teams for the benchmarks. See [references and credits](REFERENCES.zh.md).
 
 ```bibtex
-@misc{fan2026beating,
+@misc{fan2027beating,
   title  = {Beating BERT without Neural Network},
   author = {Run-Ze Fan},
-  year   = {2026},
+  year   = {2027},
   url    = {https://rzfan525.github.io/beating-bert-without-neural-network/}
 }
 ```

@@ -174,10 +174,10 @@ Thanks also to the authors of [MS MARCO](https://ir-datasets.com/msmarco-passage
 If you use this post or the code in your research, you can cite it with the following BibTeX entry.
 
 ```bibtex
-@misc{fan2026beating,
+@misc{fan2027beating,
   title  = {Beating BERT without Neural Network},
   author = {Run-Ze Fan},
-  year   = {2026},
+  year   = {2027},
   url    = {https://rzfan525.github.io/beating-bert-without-neural-network/}
 }
 ```

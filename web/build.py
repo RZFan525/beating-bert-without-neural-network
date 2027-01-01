@@ -1,4 +1,5 @@
 """Build the two Pages articles from the public Markdown and score files."""
+from datetime import date
 from hashlib import sha256
 from html import escape
 from pathlib import Path
@@ -16,6 +17,7 @@ URL = "https://rzfan525.github.io/beating-bert-without-neural-network/"
 HEADLINE = "Beating BERT"
 CONTINUATION = "without Neural Network"
 TITLE = f"{HEADLINE} {CONTINUATION}"
+PUBLISHED = date(2027, 1, 1)
 MD = MarkdownIt("commonmark", {"html": False}).enable("table")
 LAYOUT = Template((HERE / "layout.html").read_text(encoding="utf8"))
 SECTIONS = ("search", "results", "methods", "acknowledgments", "citation", "appendix")
@@ -91,7 +93,9 @@ def render(zh, output, revision):
         skip=t("Skip to article", "跳到正文"), owner="Run-Ze Fan", active=t("en", "zh"),
         alternate=t("./zh/", "../"), other_lang=t("zh-CN", "en"), language=t("中文", "EN"),
         current=t("EN", "中文"), lang_name=t("Language", "语言"), sketch=sketch,
-        date=t("Dec 31, 2026", "2026 年 12 月 31 日"),
+        published=PUBLISHED.isoformat(), year=PUBLISHED.year,
+        date=t(f"{PUBLISHED:%b} {PUBLISHED.day}, {PUBLISHED.year}",
+               f"{PUBLISHED.year} 年 {PUBLISHED.month} 月 {PUBLISHED.day} 日"),
         theme=t("Toggle light and dark modes", "切换明暗模式"), contents=t("Contents", "文章目录"),
         nav="\n".join(nav),
         read=t(f"{minutes} min read", f"约 {minutes} 分钟"), cite=t("Cite this post", "引用本文"),

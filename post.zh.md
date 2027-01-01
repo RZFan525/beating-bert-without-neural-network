@@ -176,10 +176,10 @@ MS MARCO 的计分程序会从上往下找第一段被标为相关的文字。�
 如果这篇文章或代码对你的研究有帮助，可以用下面的 BibTeX 引用。
 
 ```bibtex
-@misc{fan2026beating,
+@misc{fan2027beating,
   title  = {Beating BERT without Neural Network},
   author = {Run-Ze Fan},
-  year   = {2026},
+  year   = {2027},
   url    = {https://rzfan525.github.io/beating-bert-without-neural-network/}
 }
 ```
