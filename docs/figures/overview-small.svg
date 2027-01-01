@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 392 666" width="392" height="666" xml:lang="en" role="img" aria-labelledby="title desc">
-<title id="title">How do the four agents rank?</title><desc id="desc">MS MARCO MRR@10 on the left and mean nDCG@10 on BEIR-13 on the right. RankLLaMA-13B, 0.452, 0.565. SPLADE-v3, 0.400, 0.518. Agent C, 0.370, 0.464. BERT Large, 0.365, unreported. Agent B, 0.365, 0.482. BGE-base, 0.352, 0.550. BERT Base, 0.347, unreported. Agent D, 0.343, 0.470. Agent A, 0.342, 0.483. ANCE, 0.330, 0.413. BM25 tuned, 0.192, 0.423. BM25+RM3, 0.191, 0.431. BM25 default, 0.182, 0.431. </desc>
+<title id="title">How do the four agents rank?</title><desc id="desc">MS MARCO MRR@10 on the left and mean Recall@100 on BEIR-13 on the right. RankLLaMA-13B, 0.452, unreported. SPLADE-v3, 0.400, 0.673. Agent C, 0.370, 0.633. BERT Large, 0.369, 0.654. Agent B, 0.365, 0.669. BGE-base, 0.352, 0.701. BERT Base, 0.349, 0.652. Agent D, 0.343, 0.656. Agent A, 0.342, 0.660. ANCE, 0.330, 0.574. BM25 tuned, 0.192, 0.609. BM25+RM3, 0.191, 0.624. BM25 default, 0.182, 0.597. </desc>
 <style>
 svg {background:#fff;color:#182d3b;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"Noto Sans SC",sans-serif;font-variant-numeric:tabular-nums}
 text {font-size:18px}
@@ -38,92 +38,93 @@ text {font-size:18px}
 <text x="164" y="123" text-anchor="start" class="" fill="currentColor" font-weight="700" style="font-size:17px">MS MARCO</text>
 <text x="164" y="149" text-anchor="start" class="muted" fill="currentColor" font-weight="400" style="font-size:15px">MRR@10</text>
 <text x="278" y="123" text-anchor="start" class="" fill="currentColor" font-weight="700" style="font-size:17px">BEIR-13</text>
-<text x="278" y="149" text-anchor="start" class="muted" fill="currentColor" font-weight="400" style="font-size:15px">Avg nDCG@10</text>
+<text x="278" y="149" text-anchor="start" class="muted" fill="currentColor" font-weight="400" style="font-size:15px">Recall@100</text>
 <text x="11" y="149" text-anchor="start" class="muted" fill="currentColor" font-weight="400" style="font-size:16px">By MS MARCO</text>
 <line x1="10.00" y1="164.00" x2="382.00" y2="164.00" class="rule" stroke="currentColor" stroke-width="1" stroke-dasharray="none"/>
 <line x1="10.00" y1="203.00" x2="382.00" y2="203.00" class="rule" stroke="currentColor" stroke-width="1" stroke-dasharray="none"/>
 <text x="11" y="190" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:16px">RankLLaMA-13B †</text>
 <rect x="164.00" y="193.00" width="74.58" height="5.00" class="axis" fill="currentColor"/>
 <text x="164" y="187" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:18px">0.452</text>
-<rect x="278.00" y="193.00" width="93.29" height="5.00" class="axis" fill="currentColor"/>
-<text x="278" y="187" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:18px">0.565</text>
+<text x="278" y="187" text-anchor="start" class="muted" fill="currentColor" font-weight="400" style="font-size:18px">—</text>
 <line x1="10.00" y1="241.00" x2="382.00" y2="241.00" class="rule" stroke="currentColor" stroke-width="1" stroke-dasharray="none"/>
 <text x="11" y="228" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:17px">SPLADE-v3 †</text>
 <rect x="164.00" y="231.00" width="66.00" height="5.00" class="axis" fill="currentColor"/>
 <text x="164" y="225" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:18px">0.400</text>
-<rect x="278.00" y="231.00" width="85.52" height="5.00" class="axis" fill="currentColor"/>
-<text x="278" y="225" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:18px">0.518</text>
+<rect x="278.00" y="231.00" width="88.90" height="5.00" class="axis" fill="currentColor"/>
+<text x="278" y="225" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:18px">0.673</text>
 <rect x="2.00" y="242.00" width="388.00" height="36.00" class="band" fill="currentColor"/>
 <rect x="2.00" y="242.00" width="4.00" height="36.00" class="pos" fill="currentColor"/>
 <line x1="10.00" y1="279.00" x2="382.00" y2="279.00" class="rule" stroke="currentColor" stroke-width="1" stroke-dasharray="none"/>
 <text x="11" y="266" text-anchor="start" class="pos" fill="currentColor" font-weight="700" style="font-size:17px">Agent C</text>
 <rect x="164.00" y="269.00" width="61.04" height="5.00" class="pos" fill="currentColor"/>
 <text x="164" y="263" text-anchor="start" class="pos" fill="currentColor" font-weight="700" style="font-size:18px">0.370</text>
-<rect x="278.00" y="269.00" width="76.53" height="5.00" class="pos" fill="currentColor"/>
-<text x="278" y="263" text-anchor="start" class="pos" fill="currentColor" font-weight="700" style="font-size:18px">0.464</text>
+<rect x="278.00" y="269.00" width="83.59" height="5.00" class="pos" fill="currentColor"/>
+<text x="278" y="263" text-anchor="start" class="pos" fill="currentColor" font-weight="700" style="font-size:18px">0.633</text>
 <line x1="10.00" y1="317.00" x2="382.00" y2="317.00" class="rule" stroke="currentColor" stroke-width="1" stroke-dasharray="none"/>
-<text x="11" y="304" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:17px">BERT Large †</text>
-<rect x="164.00" y="307.00" width="60.23" height="5.00" class="axis" fill="currentColor"/>
-<text x="164" y="301" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:18px">0.365</text>
-<text x="278" y="301" text-anchor="start" class="muted" fill="currentColor" font-weight="400" style="font-size:18px">—</text>
+<text x="11" y="304" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:17px">BERT Large</text>
+<rect x="164.00" y="307.00" width="60.93" height="5.00" class="blue" fill="currentColor"/>
+<text x="164" y="301" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:18px">0.369</text>
+<rect x="278.00" y="307.00" width="86.34" height="5.00" class="blue" fill="currentColor"/>
+<text x="278" y="301" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:18px">0.654</text>
 <rect x="2.00" y="318.00" width="388.00" height="36.00" class="band" fill="currentColor"/>
 <rect x="2.00" y="318.00" width="4.00" height="36.00" class="pos" fill="currentColor"/>
 <line x1="10.00" y1="355.00" x2="382.00" y2="355.00" class="rule" stroke="currentColor" stroke-width="1" stroke-dasharray="none"/>
 <text x="11" y="342" text-anchor="start" class="pos" fill="currentColor" font-weight="700" style="font-size:17px">Agent B</text>
 <rect x="164.00" y="345.00" width="60.21" height="5.00" class="pos" fill="currentColor"/>
 <text x="164" y="339" text-anchor="start" class="pos" fill="currentColor" font-weight="700" style="font-size:18px">0.365</text>
-<rect x="278.00" y="345.00" width="79.49" height="5.00" class="pos" fill="currentColor"/>
-<text x="278" y="339" text-anchor="start" class="pos" fill="currentColor" font-weight="700" style="font-size:18px">0.482</text>
+<rect x="278.00" y="345.00" width="88.30" height="5.00" class="pos" fill="currentColor"/>
+<text x="278" y="339" text-anchor="start" class="pos" fill="currentColor" font-weight="700" style="font-size:18px">0.669</text>
 <line x1="10.00" y1="393.00" x2="382.00" y2="393.00" class="rule" stroke="currentColor" stroke-width="1" stroke-dasharray="none"/>
 <text x="11" y="380" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:17px">BGE-base</text>
 <rect x="164.00" y="383.00" width="58.13" height="5.00" class="blue" fill="currentColor"/>
 <text x="164" y="377" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:18px">0.352</text>
-<rect x="278.00" y="383.00" width="90.79" height="5.00" class="blue" fill="currentColor"/>
-<text x="278" y="377" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:18px">0.550</text>
+<rect x="278.00" y="383.00" width="92.49" height="5.00" class="blue" fill="currentColor"/>
+<text x="278" y="377" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:18px">0.701</text>
 <line x1="10.00" y1="431.00" x2="382.00" y2="431.00" class="rule" stroke="currentColor" stroke-width="1" stroke-dasharray="none"/>
-<text x="11" y="418" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:17px">BERT Base †</text>
-<rect x="164.00" y="421.00" width="57.25" height="5.00" class="axis" fill="currentColor"/>
-<text x="164" y="415" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:18px">0.347</text>
-<text x="278" y="415" text-anchor="start" class="muted" fill="currentColor" font-weight="400" style="font-size:18px">—</text>
+<text x="11" y="418" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:17px">BERT Base</text>
+<rect x="164.00" y="421.00" width="57.55" height="5.00" class="blue" fill="currentColor"/>
+<text x="164" y="415" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:18px">0.349</text>
+<rect x="278.00" y="421.00" width="86.02" height="5.00" class="blue" fill="currentColor"/>
+<text x="278" y="415" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:18px">0.652</text>
 <rect x="2.00" y="432.00" width="388.00" height="36.00" class="band" fill="currentColor"/>
 <rect x="2.00" y="432.00" width="4.00" height="36.00" class="pos" fill="currentColor"/>
 <line x1="10.00" y1="469.00" x2="382.00" y2="469.00" class="rule" stroke="currentColor" stroke-width="1" stroke-dasharray="none"/>
 <text x="11" y="456" text-anchor="start" class="pos" fill="currentColor" font-weight="700" style="font-size:17px">Agent D</text>
 <rect x="164.00" y="459.00" width="56.65" height="5.00" class="pos" fill="currentColor"/>
 <text x="164" y="453" text-anchor="start" class="pos" fill="currentColor" font-weight="700" style="font-size:18px">0.343</text>
-<rect x="278.00" y="459.00" width="77.55" height="5.00" class="pos" fill="currentColor"/>
-<text x="278" y="453" text-anchor="start" class="pos" fill="currentColor" font-weight="700" style="font-size:18px">0.470</text>
+<rect x="278.00" y="459.00" width="86.54" height="5.00" class="pos" fill="currentColor"/>
+<text x="278" y="453" text-anchor="start" class="pos" fill="currentColor" font-weight="700" style="font-size:18px">0.656</text>
 <rect x="2.00" y="470.00" width="388.00" height="36.00" class="band" fill="currentColor"/>
 <rect x="2.00" y="470.00" width="4.00" height="36.00" class="pos" fill="currentColor"/>
 <line x1="10.00" y1="507.00" x2="382.00" y2="507.00" class="rule" stroke="currentColor" stroke-width="1" stroke-dasharray="none"/>
 <text x="11" y="494" text-anchor="start" class="pos" fill="currentColor" font-weight="700" style="font-size:17px">Agent A</text>
 <rect x="164.00" y="497.00" width="56.49" height="5.00" class="pos" fill="currentColor"/>
 <text x="164" y="491" text-anchor="start" class="pos" fill="currentColor" font-weight="700" style="font-size:18px">0.342</text>
-<rect x="278.00" y="497.00" width="79.67" height="5.00" class="pos" fill="currentColor"/>
-<text x="278" y="491" text-anchor="start" class="pos" fill="currentColor" font-weight="700" style="font-size:18px">0.483</text>
+<rect x="278.00" y="497.00" width="87.06" height="5.00" class="pos" fill="currentColor"/>
+<text x="278" y="491" text-anchor="start" class="pos" fill="currentColor" font-weight="700" style="font-size:18px">0.660</text>
 <line x1="10.00" y1="545.00" x2="382.00" y2="545.00" class="rule" stroke="currentColor" stroke-width="1" stroke-dasharray="none"/>
 <text x="11" y="532" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:17px">ANCE</text>
 <rect x="164.00" y="535.00" width="54.46" height="5.00" class="blue" fill="currentColor"/>
 <text x="164" y="529" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:18px">0.330</text>
-<rect x="278.00" y="535.00" width="68.20" height="5.00" class="blue" fill="currentColor"/>
-<text x="278" y="529" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:18px">0.413</text>
+<rect x="278.00" y="535.00" width="75.77" height="5.00" class="blue" fill="currentColor"/>
+<text x="278" y="529" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:18px">0.574</text>
 <line x1="10.00" y1="583.00" x2="382.00" y2="583.00" class="rule" stroke="currentColor" stroke-width="1" stroke-dasharray="none"/>
 <text x="11" y="570" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:17px">BM25 tuned</text>
 <rect x="164.00" y="573.00" width="31.63" height="5.00" class="blue" fill="currentColor"/>
 <text x="164" y="567" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:18px">0.192</text>
-<rect x="278.00" y="573.00" width="69.82" height="5.00" class="blue" fill="currentColor"/>
-<text x="278" y="567" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:18px">0.423</text>
+<rect x="278.00" y="573.00" width="80.36" height="5.00" class="blue" fill="currentColor"/>
+<text x="278" y="567" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:18px">0.609</text>
 <line x1="10.00" y1="621.00" x2="382.00" y2="621.00" class="rule" stroke="currentColor" stroke-width="1" stroke-dasharray="none"/>
 <text x="11" y="608" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:17px">BM25+RM3</text>
 <rect x="164.00" y="611.00" width="31.59" height="5.00" class="blue" fill="currentColor"/>
 <text x="164" y="605" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:18px">0.191</text>
-<rect x="278.00" y="611.00" width="71.14" height="5.00" class="blue" fill="currentColor"/>
-<text x="278" y="605" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:18px">0.431</text>
+<rect x="278.00" y="611.00" width="82.36" height="5.00" class="blue" fill="currentColor"/>
+<text x="278" y="605" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:18px">0.624</text>
 <line x1="10.00" y1="659.00" x2="382.00" y2="659.00" class="rule" stroke="currentColor" stroke-width="1" stroke-dasharray="none"/>
 <text x="11" y="646" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:17px">BM25 default</text>
 <rect x="164.00" y="649.00" width="30.05" height="5.00" class="blue" fill="currentColor"/>
 <text x="164" y="643" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:18px">0.182</text>
-<rect x="278.00" y="649.00" width="71.17" height="5.00" class="blue" fill="currentColor"/>
-<text x="278" y="643" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:18px">0.431</text>
+<rect x="278.00" y="649.00" width="78.80" height="5.00" class="blue" fill="currentColor"/>
+<text x="278" y="643" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:18px">0.597</text>
 <line x1="268.00" y1="102.00" x2="268.00" y2="659.00" class="rule" stroke="currentColor" stroke-width="1" stroke-dasharray="none"/>
 </svg>

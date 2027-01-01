@@ -10,9 +10,9 @@
 python3 verify.py
 ```
 
-先看 C 那一行。MS MARCO 的 MRR@10 保留三位小数是 **0.370**，换到 BEIR，13 个数据集的平均 nDCG@10 是 **0.464**。最后应看到 144 组实测结果和 9 组 BEIR 均值通过检查。
+先看 C 那一行。MS MARCO 的 MRR@10 保留三位小数是 **0.370**，换到 BEIR，13 个数据集的平均 nDCG@10 是 **0.464**。最后应看到 176 组实测结果和 11 组 BEIR 均值通过检查。
 
-[核对脚本](../verify.py)从每个查询的命中名次、相关段落数量和前十的相关性等级重算五项指标，再逐一比对[评测程序及 trec_eval 的存档](checks/)。9 个系统各有 40,311 条结果，包括 MS MARCO 官方 dev.small 的 6,980 条、TREC DL19 的 43 条、DL20 的 54 条和 13 个 BEIR 数据集的 33,234 条。四个引用公开数字的系统单列，核对脚本只检验实测结果。
+[核对脚本](../verify.py)从每个查询的命中名次、相关段落数量和前十的相关性等级重算五项指标，再逐一比对[评测程序及 trec_eval 的存档](checks/)。11 个系统各有 40,311 条结果，包括 MS MARCO 官方 dev.small 的 6,980 条、TREC DL19 的 43 条、DL20 的 54 条和 13 个 BEIR 数据集的 33,234 条。两个引用公开数字的系统单列，核对脚本只检验实测结果。
 
 ## 一条结果怎么读
 
@@ -31,7 +31,7 @@ python3 verify.py
 ## 其他结果
 
 - [原始精度和资源开销](scores.csv)包含每项测试的五个指标、查询时延、索引大小和构建时间。[资源表](resources.csv)另列四个程序在开发阶段和最终重训时的开销。
-- [配对差值和 95% 区间](paired.csv)覆盖全部 36 对系统。核对脚本会重算 792 个点估计。区间来自原实验各 4,000 次配对 bootstrap 抽样。装好 NumPy 后可运行 `python3 results/significance.py C:BGE-base C:B` 重新抽样。公开行序已打乱，区间端点会有小幅差异。
+- [配对差值和 95% 区间](paired.csv)覆盖全部 55 对系统。核对脚本会重算 1,210 个点估计。区间来自原实验各 4,000 次配对 bootstrap 抽样。装好 NumPy 后可运行 `python3 results/significance.py C:BGE-base C:B` 重新抽样。公开行序已打乱，区间端点会有小幅差异。
 - [单个系统的复核记录](checks/)包括每个指标的 95% 区间、独立评分和去除重复查询的结果。这里的区间来自 2,000 次抽样。
 - [UPS 例子的几个版本](ups.csv)和[词权重例子](terms.csv)来自内部开发阶段。
 
@@ -47,4 +47,4 @@ python3 run.py test C --sets ms beir13
 python3 results/export.py --out work/check-C C
 ```
 
-换成 A、B、D 即可分别运行其他程序。多线程重训可能造成小幅波动。[五个对照系统和调参记录](../baselines/) · [数据导出脚本](export.py) · [English](README.md)
+换成 A、B、D 即可分别运行其他程序。多线程重训可能造成小幅波动。[七个对照系统和调参记录](../baselines/) · [数据导出脚本](export.py) · [English](README.md)

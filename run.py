@@ -8,7 +8,8 @@
   python3 run.py search A my-index "how long does ups ground usually take" --texts my-docs.jsonl
   python3 run.py test A --sets ms beir13                the official test: MS MARCO dev, TREC DL 2019 and 2020, BEIR
 
-A, B, C and D are the four programs. BM25, BM25-tuned, BM25-RM3, ANCE and BGE-base work the same way.
+A, B, C and D are the four programs. BM25, BM25-tuned, BM25-RM3, BERT-base, BERT-large, ANCE and
+BGE-base work the same way.
 Needs Linux on x86-64 with AVX2, g++, Python 3.11 or newer, NumPy and SciPy. Everything it makes goes to work/."""
 import argparse
 import hashlib
@@ -27,7 +28,7 @@ sys.path[:0] = [str(KIT / "agent/tools"), str(KIT / "host")]
 import core                                                                    # the evaluator that every number here comes from
 from suites import SUITES, expand
 
-os.environ.setdefault("NNR_BASELINES", str(HERE / "baselines"))                # where ANCE and BGE-base look for their weights
+os.environ.setdefault("NNR_BASELINES", str(HERE / "baselines"))                # where the neural ones look for their weights
 
 
 def source(name):
@@ -171,7 +172,7 @@ def main():
     place.add_argument("--work", type=Path, default=Path("work"), help="folder for models, indexes and results (default: work)")
     place.add_argument("--data", type=Path, help="folder of the downloaded collections (default: WORK/data)")
     one = argparse.ArgumentParser(add_help=False)
-    one.add_argument("name", help="A, B, C, D, BM25, BM25-tuned, BM25-RM3, ANCE or BGE-base")
+    one.add_argument("name", help="A, B, C, D, BM25, BM25-tuned, BM25-RM3, BERT-base, BERT-large, ANCE or BGE-base")
     one.add_argument("--model", type=Path, help="fitted model (default: WORK/NAME/model)")
     for what, run, parents in (("check", check, []), ("data", data, [place]), ("fit", fit, [one, place]), ("build", build, [one, place]), ("search", search, [one, place]), ("test", test, [one, place])):
         s = sub.add_parser(what, parents=parents)

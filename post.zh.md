@@ -101,23 +101,25 @@ MS MARCO 的计分程序会从上往下找第一段被标为相关的文字。�
 
 在训练集和开发集环境中迭代好，agent正式交卷时，我把四个 agent 的最终算法都锁定，再去用全部 502,939 条训练查询重新训练各自的程序，再拿出 MS MARCO 官方测试集的 6,980 道题去测试，这些题目agent没有见过。
 
-![按 MS MARCO 的 MRR@10 排序，四个 agent 得到 0.342 到 0.370，BERT Large 重排为 0.365。换到 BEIR 的 13 个数据集，四个 agent 的平均 nDCG@10 在 0.464 到 0.483 之间，低于 BGE-base 的 0.550。](docs/figures/overview.zh.svg)
+![按 MS MARCO MRR@10 排序，C 得到 0.370，实测 BERT Large 为 0.369，BERT Base 为 0.349。BEIR-13 平均 Recall@100 分别为 0.633、0.654、0.652，四个 agent 中 B 最高，为 0.669。](docs/figures/overview.zh.svg)
 
-*左边看第一条标注结果排得有多靠前。右边换到 [BEIR](https://arxiv.org/abs/2104.08663) 的 13 个数据集，看前十条整体排得好不好，再对 13 个分数取平均。两列都越高越好，分数只在同一列里比。*
+*左边看第一条被标为相关的结果排得有多靠前。右边看 Recall@100。假如一道题有 10 篇相关文档，前 100 条结果里找到了 7 篇，这道题就得 0.7 分。我们先在每个数据集内取平均，再对 [BEIR](https://arxiv.org/abs/2104.08663) 的 13 个数据集等权平均。两列都越高越好，分数只在同一列里比。*
 
 看到这个结果，我最先想问的是，BM25 要是好好调一下，能追上来多少？
 
 我们真调了。试了 255 组参数，BM25 从 0.182 涨到 0.192。再让它从搜出来的前几篇里挑点词，带回去重搜一遍，这个办法叫 RM3。又试了 80 组，最后是 0.191。四个 agent 里，分数最低的 A 也有 0.342。
 
-再往图的上半截看。跑了 35.6 小时的 **B 得了 0.365**，超过了我们实测的 [ANCE](https://huggingface.co/sentence-transformers/msmarco-roberta-base-ance-firstp) 和 [BGE-base](https://huggingface.co/BAAI/bge-base-en-v1.5)。跑了 63.9 小时的 **C 得了 0.370**，比 2019 年 BERT Large 的论文成绩高 0.005。再往上还有 SPLADE-v3 的 0.400，和 基于大模型的RankLLaMA-13B 的 0.452。
+再往图的上半截看。跑了 35.6 小时的 **B 得了 0.365**，超过了我们实测的 [ANCE](https://huggingface.co/sentence-transformers/msmarco-roberta-base-ance-firstp) 和 [BGE-base](https://huggingface.co/BAAI/bge-base-en-v1.5)。跑了 63.9 小时的 **C 得了 0.370**，比 2019 年 BERT Large 的论文成绩高 0.005。
 
-*ANCE 用的是 RoBERTa-base。图中的 [BERT Base 和 Large](https://arxiv.org/pdf/1901.04085)、[SPLADE-v3](https://castorini.github.io/pyserini/2cr/msmarco-v1-passage.html) 和 [RankLLaMA-13B](https://arxiv.org/pdf/2310.08319) 引用公开成绩。BERT 和 RankLLaMA 都做了重排。*
+那把当年的 BERT 拉回来，跟四个 agent 一起跑呢？BERT Base 得了 **0.349**，BERT Large 得了 **0.369**。B 和 C 都显著超过了 Base。至于 Large，C 只领先了 0.001，B 落后了 0.004，两个差距都没有达到统计显著。再往上还有 SPLADE-v3 的 0.400 和 RankLLaMA-13B 的 0.452。
 
-顺着 C 那行往右看。刚刚拿了四组里的第一，换一批文档，立刻变成了四组里的最后一名。
+*ANCE 用的是 RoBERTa-base。我们用 [BERT Base 和 Large](https://arxiv.org/pdf/1901.04085) 的公开权重，给默认 BM25 的前 1,000 条重新排序。原论文用的是 MS MARCO 官方提供的候选段落。[SPLADE-v3](https://castorini.github.io/pyserini/2cr/msmarco-v1-passage.html) 和 [RankLLaMA-13B](https://arxiv.org/pdf/2310.08319) 引用公开成绩。RankLLaMA 也做了重排。它的 BEIR-13 Recall@100 没有可用的公开分数，图里用「—」表示。*
+
+顺着 C 那行往右看。换了一批文档，改看前 100 条能找回多少相关文档，C 从四组里的第一变成了最后一名。这回 B 最高，0.669，超过了两个 BERT。
 
 这次每个程序都可以读新文档、重建索引，但不给新的标注，也不重新训练。13 个数据集上，四个程序的平均分都超过了 BM25 和 ANCE，也都输给了 BGE-base。只有一个数据集，四个程序全赢了 BGE-base。
 
-我去看了眼那个数据集，叫 Touché。第一名是没调过参数的 BM25。
+我去看了眼那个数据集，叫 Touché。第一名是 D（0.593）。有意思的是，连没调过参数的 BM25（0.583）也赢了 A、B 和 C。
 
 [查看完整成绩，包括 TREC DL 和 13 个 BEIR 数据集](results/tables.zh.md)
 

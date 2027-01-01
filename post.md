@@ -101,23 +101,25 @@ MS MARCO’s scorer works its way down the list until it finds the first passage
 
 Once the agents had finished experimenting on their training and development splits, I froze all four programs and retrained each one on the full set of 502,939 training queries. Then I tested them on the 6,980 queries in MS MARCO’s official development set, which I’d kept from the agents throughout the experiment.
 
-![Ranked by MS MARCO MRR@10, the four agents scored between 0.342 and 0.370. The BERT Large reranker scored 0.365. Across 13 BEIR datasets, the agents averaged 0.464 to 0.483 on nDCG@10, below BGE-base at 0.550.](docs/figures/overview.svg)
+![On MS MARCO, C scored 0.370 MRR@10, BERT Large scored 0.369 and BERT Base scored 0.349 in our runs. Their mean Recall@100 on BEIR-13 was 0.633, 0.654 and 0.652, respectively. B led the four agents with 0.669.](docs/figures/overview.svg)
 
-*The left column tells you how high the first labeled result ranked. On the right, we switch to 13 datasets from [BEIR](https://arxiv.org/abs/2104.08663), score the quality of the whole top ten on each, then average the 13 scores. Higher is better in both columns. Compare scores within each column.*
+*The left column tells you how high the first relevant result ranked. The right column shows Recall@100. If a query has ten relevant documents and seven make the top 100, that query scores 0.7. We average over the queries in each dataset, then give each of the 13 [BEIR](https://arxiv.org/abs/2104.08663) datasets equal weight. Higher is better in both columns. Compare scores within each column.*
 
 The first thing I wanted to know when I saw this chart was how much of the gap we could close just by tuning BM25.
 
 So we tried it. After 255 parameter settings, BM25 went from 0.182 to 0.192. Then we let it pick a few words from the top results and run the search again, a technique called RM3. Another 80 settings got us to 0.191. Even A, the lowest-scoring agent, got 0.342.
 
-Look a little higher up the chart. After 35.6 hours, **B scored 0.365**, beating both [ANCE](https://huggingface.co/sentence-transformers/msmarco-roberta-base-ance-firstp) and [BGE-base](https://huggingface.co/BAAI/bge-base-en-v1.5) in our runs. After 63.9 hours, **C scored 0.370**, beating the 2019 paper’s score for BERT Large by 0.005. Further up are SPLADE-v3 at 0.400 and the LLM-based RankLLaMA-13B at 0.452.
+Look a little higher up the chart. After 35.6 hours, **B scored 0.365**, beating both [ANCE](https://huggingface.co/sentence-transformers/msmarco-roberta-base-ance-firstp) and [BGE-base](https://huggingface.co/BAAI/bge-base-en-v1.5) in our runs. After 63.9 hours, **C scored 0.370**, beating the 2019 paper’s score for BERT Large by 0.005.
 
-*ANCE uses RoBERTa-base. The scores for [BERT Base and Large](https://arxiv.org/pdf/1901.04085), [SPLADE-v3](https://castorini.github.io/pyserini/2cr/msmarco-v1-passage.html) and [RankLLaMA-13B](https://arxiv.org/pdf/2310.08319) are published results. BERT and RankLLaMA both rerank candidates.*
+What if we brought BERT back and ran it alongside the four agents? BERT Base scored **0.349** and BERT Large scored **0.369**. B and C both beat Base by a statistically significant margin. Against Large, C finished 0.001 ahead and B finished 0.004 behind. Neither difference was statistically significant. Further up are SPLADE-v3 at 0.400 and RankLLaMA-13B at 0.452.
 
-Now follow C’s row across to the right. Give it a different set of documents and it goes from first among the four agents to dead last.
+*ANCE uses RoBERTa-base. We used the released [BERT Base and Large](https://arxiv.org/pdf/1901.04085) weights to rerank the top 1,000 passages from BM25 with default settings. The original paper used the candidates supplied by MS MARCO. The scores for [SPLADE-v3](https://castorini.github.io/pyserini/2cr/msmarco-v1-passage.html) and [RankLLaMA-13B](https://arxiv.org/pdf/2310.08319) are published results. RankLLaMA also reranks candidates. We have no published Recall@100 for RankLLaMA on BEIR-13, so we marked it with a dash.*
+
+Now follow C’s row across to the right. Switch collections and ask how many relevant documents made the top 100, and C goes from first among the four agents to last. This time B wins with 0.669, ahead of both BERT rerankers.
 
 This time, each program could read the new documents and rebuild its index. There were no new labels and no retraining. Averaged over the 13 datasets, all four programs beat BM25 and ANCE, and all four lost to BGE-base. On just one dataset, all four beat BGE-base.
 
-I looked it up. It’s called Touché. First place went to BM25 with the default settings.
+I looked it up. It’s called Touché. D came first at 0.593. What surprised me was that even BM25 with its default settings (0.583) beat A, B and C.
 
 [See all results, including TREC DL and all 13 BEIR datasets](results/tables.md)
 

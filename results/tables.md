@@ -1,6 +1,6 @@
 # Full retrieval results
 
-We evaluated nine systems using the same procedure. The four systems marked † use published scores. Bold marks the highest score we measured in each column. A dash means the source reported no result. We compare unrounded scores and display three decimal places. We also tuned BM25+RM3.
+We evaluated eleven systems using the same procedure. The two systems marked † use published scores. Bold marks the highest score we measured in each column. A dash means the source reported no result. We compare unrounded scores and display three decimal places. We also tuned BM25+RM3.
 
 MS MARCO uses the official development set. DL19 and DL20 are the passage tasks from the 2019 and 2020 TREC Deep Learning tracks. R stands for Recall. BEIR-13 weights all 13 datasets equally.
 
@@ -16,9 +16,9 @@ MS MARCO uses the official development set. DL19 and DL20 are the passage tasks 
 | BM25 tuned | 0.192 | 0.239 | 0.670 | 0.858 | 0.524 | 0.757 | 0.478 | 0.791 | 0.423 | 0.609 |
 | BM25+RM3 | 0.191 | 0.240 | 0.682 | 0.866 | 0.540 | 0.775 | 0.486 | 0.821 | 0.431 | 0.624 |
 | ANCE | 0.330 | 0.388 | 0.852 | 0.958 | 0.644 | 0.754 | 0.644 | 0.781 | 0.413 | 0.574 |
-| BGE-base | 0.352 | 0.416 | **0.886** | **0.976** | **0.723** | 0.853 | **0.702** | 0.853 | **0.550** | **0.701** |
-| BERT Base † | 0.347 | — | — | — | — | — | — | — | — | — |
-| BERT Large † | 0.365 | — | — | — | — | — | — | — | — | — |
+| BGE-base | 0.352 | 0.416 | **0.886** | **0.976** | 0.723 | 0.853 | 0.702 | 0.853 | **0.550** | **0.701** |
+| BERT Base | 0.349 | 0.410 | 0.793 | 0.818 | 0.714 | 0.716 | 0.689 | 0.752 | 0.501 | 0.652 |
+| BERT Large | 0.369 | 0.428 | 0.795 | 0.818 | **0.741** | 0.716 | **0.710** | 0.752 | 0.511 | 0.654 |
 | SPLADE-v3 † | 0.400 | — | — | 0.987 | 0.726 | 0.879 | 0.752 | 0.904 | 0.518 | 0.673 |
 | RankLLaMA-13B † | 0.452 | — | — | 0.994 | 0.760 | — | 0.779 | — | 0.565 | — |
 
@@ -34,7 +34,9 @@ MS MARCO uses the official development set. DL19 and DL20 are the passage tasks 
 | BM25 tuned | 0.556 | 0.315 | 0.301 | 0.625 | 0.238 | 0.407 | 0.381 | 0.788 | 0.310 | 0.146 | 0.611 | 0.143 | 0.680 | 0.423 |
 | BM25+RM3 | 0.586 | 0.330 | 0.308 | 0.614 | 0.239 | 0.436 | 0.414 | 0.780 | 0.314 | 0.148 | 0.603 | 0.152 | 0.682 | 0.431 |
 | ANCE | 0.654 | 0.236 | 0.444 | 0.451 | 0.295 | 0.420 | 0.240 | 0.852 | 0.281 | 0.122 | 0.666 | 0.200 | 0.511 | 0.413 |
-| BGE-base | **0.779** | **0.374** | **0.541** | **0.726** | **0.406** | **0.641** | 0.257 | **0.887** | **0.408** | **0.217** | **0.863** | **0.312** | **0.740** | **0.550** |
+| BGE-base | **0.779** | **0.374** | 0.541 | 0.726 | **0.406** | **0.641** | 0.257 | **0.887** | 0.408 | **0.217** | **0.863** | **0.312** | **0.740** | **0.550** |
+| BERT Base | 0.671 | 0.336 | 0.546 | 0.720 | 0.361 | 0.506 | 0.219 | 0.812 | 0.411 | 0.163 | 0.792 | 0.260 | 0.719 | 0.501 |
+| BERT Large | 0.672 | 0.343 | **0.560** | **0.736** | 0.372 | 0.506 | 0.270 | 0.762 | **0.413** | 0.162 | 0.832 | 0.298 | 0.719 | 0.511 |
 | SPLADE-v3 † | 0.730 | 0.363 | 0.584 | 0.688 | 0.380 | 0.487 | 0.309 | 0.814 | 0.448 | 0.157 | 0.801 | 0.263 | 0.714 | 0.518 |
 | RankLLaMA-13B † | 0.861 | 0.284 | 0.667 | 0.764 | 0.481 | 0.508 | 0.406 | 0.817 | 0.487 | 0.191 | 0.862 | 0.292 | 0.730 | 0.565 |
 
@@ -51,8 +53,12 @@ MS MARCO uses the official development set. DL19 and DL20 are the passage tasks 
 | BM25+RM3 | 0.109 | 0.303 | 0.759 | 0.788 | 0.545 | 0.950 | 0.586 | 0.971 | 0.472 | 0.354 | 0.903 | 0.440 | 0.930 | 0.624 |
 | ANCE | 0.100 | 0.235 | 0.837 | 0.575 | 0.581 | 0.935 | 0.458 | 0.987 | 0.320 | 0.270 | 0.901 | 0.447 | 0.819 | 0.574 |
 | BGE-base | **0.141** | 0.337 | **0.941** | **0.873** | **0.741** | **0.993** | 0.486 | **0.997** | 0.530 | **0.495** | **0.972** | **0.637** | **0.967** | **0.701** |
+| BERT Base | 0.119 | 0.240 | 0.866 | 0.848 | 0.614 | 0.964 | 0.517 | 0.979 | 0.523 | 0.391 | 0.950 | 0.547 | 0.914 | 0.652 |
+| BERT Large | 0.118 | 0.245 | 0.870 | 0.858 | 0.614 | 0.962 | 0.529 | 0.978 | 0.520 | 0.387 | 0.952 | 0.540 | 0.930 | 0.654 |
 | SPLADE-v3 † | 0.141 | 0.298 | 0.944 | 0.822 | 0.667 | 0.982 | 0.513 | 0.986 | 0.570 | 0.367 | 0.955 | 0.574 | 0.936 | 0.673 |
 
-Published scores come from the [BERT reranking paper](https://arxiv.org/pdf/1901.04085), Pyserini’s results for [MS MARCO and TREC DL](https://castorini.github.io/pyserini/2cr/msmarco-v1-passage.html) and [BEIR](https://castorini.github.io/pyserini/2cr/beir.html), and Tables 1 and 2 of the [RankLLaMA paper](https://arxiv.org/pdf/2310.08319). BERT reranks BM25 results. RankLLaMA-13B reranks RepLLaMA results. The papers use different candidate sets and training procedures.
+BERT Base and BERT Large use the weights released with the [2019 BERT reranking paper](https://arxiv.org/pdf/1901.04085). We let them rerank the first 1,000 passages of BM25 default, so their R@1000 equals that of BM25 default. On the BM25 top 1,000 released with MS MARCO, the paper reports an MRR@10 of 0.347 and 0.365.
+
+Published scores come from Pyserini’s results for [MS MARCO and TREC DL](https://castorini.github.io/pyserini/2cr/msmarco-v1-passage.html) and [BEIR](https://castorini.github.io/pyserini/2cr/beir.html), and from Tables 1 and 2 of the [RankLLaMA paper](https://arxiv.org/pdf/2310.08319). RankLLaMA-13B reranks RepLLaMA results.
 
 [Download measured scores](scores.csv) · [Download published scores](published.csv) · [Per-query data](per-query/) · [Paired differences and intervals](paired.csv)

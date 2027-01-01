@@ -6,27 +6,27 @@ Run `python3 verify.py` in the repository root, or unzip the check package and r
 
 Each compressed TSV has one row per query. The key `(test, query)` is shared by all systems. Query numbers are shuffled within each dataset. We omit source IDs, passage text and search strings. `hit_ranks` contains the positions of relevant passages within the top 1,000. `first_relevant_rank` is zero for a miss. `gains10` and `ideal10` retain actual and ideal ranked gains for nDCG, with trailing zeroes omitted in the ideal list. `in_train` marks the MS MARCO overlap. [export.py](export.py) builds the same format from fresh runs.
 
-[Individual checks](checks/) include the original 2,000-sample bootstrap intervals. [All 36 paired comparisons](paired.csv) use 4,000 samples. The offline check verifies point estimates. Freshly sampled intervals may differ slightly after anonymization changes the row order. [Published figures](published.csv) are external comparisons and are outside the offline check.
+[Individual checks](checks/) include the original 2,000-sample bootstrap intervals. [All 55 paired comparisons](paired.csv) use 4,000 samples. The offline check verifies point estimates. Freshly sampled intervals may differ slightly after anonymization changes the row order. [Published figures](published.csv) are external comparisons and are outside the offline check.
 
 ## nDCG@10 on BEIR
 
 <!-- beir -->
-|  | A | B | C | D | BM25 | BM25, tuned | BM25 + RM3, tuned | ANCE | BGE-base |
-|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| arguana | 0.451 | 0.405 | 0.309 | 0.454 | 0.385 | 0.407 | 0.436 | 0.420 | **0.641** |
-| climate-fever | 0.190 | 0.209 | 0.153 | 0.189 | 0.163 | 0.143 | 0.152 | 0.200 | **0.312** |
-| dbpedia-entity | 0.387 | 0.398 | 0.393 | 0.378 | 0.289 | 0.310 | 0.314 | 0.281 | **0.408** |
-| fever | 0.781 | 0.803 | 0.788 | 0.731 | 0.659 | 0.611 | 0.603 | 0.666 | **0.863** |
-| fiqa | 0.301 | 0.280 | 0.284 | 0.276 | 0.232 | 0.238 | 0.239 | 0.295 | **0.406** |
-| hotpotqa | 0.685 | 0.679 | 0.675 | 0.654 | 0.625 | 0.625 | 0.614 | 0.451 | **0.726** |
-| nfcorpus | 0.352 | 0.359 | 0.357 | 0.351 | 0.305 | 0.315 | 0.330 | 0.236 | **0.374** |
-| nq | 0.453 | 0.460 | 0.464 | 0.444 | 0.306 | 0.301 | 0.308 | 0.444 | **0.541** |
-| quora | 0.797 | 0.781 | 0.793 | 0.779 | 0.726 | 0.788 | 0.780 | 0.852 | **0.887** |
-| scidocs | 0.154 | 0.162 | 0.155 | 0.163 | 0.145 | 0.146 | 0.148 | 0.122 | **0.217** |
-| scifact | 0.695 | 0.702 | 0.698 | 0.703 | 0.661 | 0.680 | 0.682 | 0.511 | **0.740** |
-| trec-covid | 0.713 | 0.664 | 0.652 | 0.638 | 0.582 | 0.556 | 0.586 | 0.654 | **0.779** |
-| webis-touche2020 | 0.319 | 0.361 | 0.308 | 0.352 | **0.530** | 0.381 | 0.414 | 0.240 | 0.257 |
-| **mean** | 0.483 | 0.482 | 0.464 | 0.470 | 0.431 | 0.423 | 0.431 | 0.413 | **0.550** |
+|  | A | B | C | D | BM25 | BM25, tuned | BM25 + RM3, tuned | ANCE | BGE-base | BERT Base | BERT Large |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| arguana | 0.451 | 0.405 | 0.309 | 0.454 | 0.385 | 0.407 | 0.436 | 0.420 | **0.641** | 0.506 | 0.506 |
+| climate-fever | 0.190 | 0.209 | 0.153 | 0.189 | 0.163 | 0.143 | 0.152 | 0.200 | **0.312** | 0.260 | 0.298 |
+| dbpedia-entity | 0.387 | 0.398 | 0.393 | 0.378 | 0.289 | 0.310 | 0.314 | 0.281 | 0.408 | 0.411 | **0.413** |
+| fever | 0.781 | 0.803 | 0.788 | 0.731 | 0.659 | 0.611 | 0.603 | 0.666 | **0.863** | 0.792 | 0.832 |
+| fiqa | 0.301 | 0.280 | 0.284 | 0.276 | 0.232 | 0.238 | 0.239 | 0.295 | **0.406** | 0.361 | 0.372 |
+| hotpotqa | 0.685 | 0.679 | 0.675 | 0.654 | 0.625 | 0.625 | 0.614 | 0.451 | 0.726 | 0.720 | **0.736** |
+| nfcorpus | 0.352 | 0.359 | 0.357 | 0.351 | 0.305 | 0.315 | 0.330 | 0.236 | **0.374** | 0.336 | 0.343 |
+| nq | 0.453 | 0.460 | 0.464 | 0.444 | 0.306 | 0.301 | 0.308 | 0.444 | 0.541 | 0.546 | **0.560** |
+| quora | 0.797 | 0.781 | 0.793 | 0.779 | 0.726 | 0.788 | 0.780 | 0.852 | **0.887** | 0.812 | 0.762 |
+| scidocs | 0.154 | 0.162 | 0.155 | 0.163 | 0.145 | 0.146 | 0.148 | 0.122 | **0.217** | 0.163 | 0.162 |
+| scifact | 0.695 | 0.702 | 0.698 | 0.703 | 0.661 | 0.680 | 0.682 | 0.511 | **0.740** | 0.719 | 0.719 |
+| trec-covid | 0.713 | 0.664 | 0.652 | 0.638 | 0.582 | 0.556 | 0.586 | 0.654 | **0.779** | 0.671 | 0.672 |
+| webis-touche2020 | 0.319 | 0.361 | 0.308 | 0.352 | **0.530** | 0.381 | 0.414 | 0.240 | 0.257 | 0.219 | 0.270 |
+| **mean** | 0.483 | 0.482 | 0.464 | 0.470 | 0.431 | 0.423 | 0.431 | 0.413 | **0.550** | 0.501 | 0.511 |
 <!-- /beir -->
 
 Bold is the best of a row. The mean gives every collection the same weight.
@@ -40,7 +40,7 @@ Bold is the best of a row. The mean gives every collection the same weight.
 - On BEIR a passage with the same id as the query is left out, as in BEIR's own evaluator. It matters for ArguAna, where the queries are passages of the collection.
 - 51 of the 6,980 queries of MS MARCO dev have the same text as a training query. That comes with the data set. Without them no program's MRR@10 changes by more than 0.001.
 - The same fitted program gives the same scores elsewhere. With another compiler and NumPy version we saw neighbours with almost equal scores trade places, from rank 452 on, in 3 of 300 queries.
-- Times were measured on shared nodes while other jobs were running. They show the order of magnitude. The neural systems ran on a GPU, so their times mean nothing next to the others.
+- Times were measured on shared nodes while other jobs were running. They show the order of magnitude. The neural systems ran on a GPU, so their times mean nothing next to the others. The BERT rerankers were scored in parts on many cards, so they have no times.
 
 ## Is a difference real?
 

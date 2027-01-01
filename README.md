@@ -2,7 +2,7 @@
 
 [Read the blog](https://rzfan525.github.io/beating-bert-without-neural-network/) · [中文blog](https://rzfan525.github.io/beating-bert-without-neural-network/zh/)
 
-Four coding agents independently built passage retrievers without neural networks or gradient descent. The strongest one scored **0.370 MRR@10** on MS MARCO Passage dev.small. This repository contains the experimental inputs, the four submitted programs, five baselines and the data needed to check the scores offline.
+Four coding agents independently built passage retrievers without neural networks or gradient descent. The strongest one scored **0.370 MRR@10** on MS MARCO Passage dev.small. This repository contains the experimental inputs, the four submitted programs, seven baselines and the data needed to check the scores offline.
 
 | | English | 中文 |
 |:--|:--|:--|
@@ -19,31 +19,33 @@ Unzip [verify.zip](verify.zip) and run the command below inside the extracted di
 python3 verify.py
 ```
 
-The script reconstructs five metrics from anonymized hit positions and relevance gains for 40,311 queries per system. It checks each against the original evaluator and recorded `trec_eval` values, then verifies all 36 pairwise comparisons. To check the 88 source files, prompts and settings against their manifests, run `python3 run.py check` in the full repository.
+The script reconstructs five metrics from anonymized hit positions and relevance gains for 40,311 queries per system. It checks each against the original evaluator and recorded `trec_eval` values, then verifies all 55 pairwise comparisons. To check the 88 source files, prompts and settings against their manifests, run `python3 run.py check` in the full repository.
 
 ## Results
 
 <!-- scores -->
-|  | MRR@10 | Recall@100 | Recall@1000 | DL19 nDCG@10 | DL20 nDCG@10 | BEIR nDCG@10 |
+| System | MS MARCO MRR@10 | MS MARCO Recall@100 | MS MARCO Recall@1000 | DL19 nDCG@10 | DL20 nDCG@10 | BEIR-13 Recall@100 |
 |:--|--:|--:|--:|--:|--:|--:|
-| A | 0.342 | 0.860 | 0.967 | 0.673 | 0.665 | 0.483 |
-| B | 0.365 | 0.884 | 0.975 | 0.701 | 0.696 | 0.482 |
-| C | **0.370** | 0.873 | 0.969 | 0.687 | 0.659 | 0.464 |
-| D | 0.343 | 0.853 | 0.965 | 0.679 | 0.631 | 0.470 |
-| BM25 | 0.182 | 0.627 | 0.818 | 0.486 | 0.504 | 0.431 |
-| BM25, tuned | 0.192 | 0.670 | 0.858 | 0.524 | 0.478 | 0.423 |
-| BM25 + RM3, tuned | 0.191 | 0.682 | 0.866 | 0.540 | 0.486 | 0.431 |
-| ANCE, 2020 | 0.330 | 0.852 | 0.958 | 0.644 | 0.644 | 0.413 |
-| BGE-base, 2023 | 0.352 | **0.886** | **0.976** | **0.723** | **0.702** | **0.550** |
+| A | 0.342 | 0.860 | 0.967 | 0.673 | 0.665 | 0.660 |
+| B | 0.365 | 0.884 | 0.975 | 0.701 | 0.696 | 0.669 |
+| C | **0.370** | 0.873 | 0.969 | 0.687 | 0.659 | 0.633 |
+| D | 0.343 | 0.853 | 0.965 | 0.679 | 0.631 | 0.656 |
+| BM25 | 0.182 | 0.627 | 0.818 | 0.486 | 0.504 | 0.597 |
+| BM25, tuned | 0.192 | 0.670 | 0.858 | 0.524 | 0.478 | 0.609 |
+| BM25 + RM3, tuned | 0.191 | 0.682 | 0.866 | 0.540 | 0.486 | 0.624 |
+| ANCE, 2020 | 0.330 | 0.852 | 0.958 | 0.644 | 0.644 | 0.574 |
+| BGE-base, 2023 | 0.352 | **0.886** | **0.976** | 0.723 | 0.702 | **0.701** |
+| BERT Base, 2019 | 0.349 | 0.793 | 0.818 | 0.714 | 0.689 | 0.652 |
+| BERT Large, 2019 | 0.369 | 0.795 | 0.818 | **0.741** | **0.710** | 0.654 |
 <!-- /scores -->
 
-We ran every system in the table ourselves, on the same passages, queries and judgments. Bold is the best of a column. MRR@10 and Recall are for the 6,980 queries of MS MARCO Passage dev, DL19 and DL20 are TREC Deep Learning 2019 and 2020, and BEIR is the mean over 13 collections from other domains.
+We ran all eleven systems on the same passages, queries and judgments. Bold marks the best score in each column. MS MARCO Passage dev.small has 6,980 queries. DL19 and DL20 are TREC Deep Learning 2019 and 2020. The final column gives each of the 13 BEIR datasets equal weight. See the [full results](results/tables.md) for all metrics.
 
-The BERT in the title is the reranker of [Nogueira and Cho (2019)](https://arxiv.org/abs/1901.04085). They report an MRR@10 of 0.347 for BERT Base and 0.365 for BERT Large on the same queries. We did not run those models. BGE-base, a BERT encoder of 2023, is still clearly ahead on BEIR.
+The BERT in the title is the reranker of [Nogueira and Cho (2019)](https://arxiv.org/abs/1901.04085). They report an MRR@10 of 0.347 for BERT Base and 0.365 for BERT Large on the same queries. We reranked the top 1,000 passages from our default BM25 run with the [Base](baselines/BERT-base/program/) and [Large](baselines/BERT-large/program/) checkpoints and measured 0.349 and 0.369. B and C both beat Base on MRR@10. Their differences from Large fall within the uncertainty of the [paired comparisons](results/paired.csv).
 
 ## Run a retriever
 
-You need Linux on x86-64 with AVX2, g++, and Python 3.11 or newer. No GPU.
+You need Linux on x86-64 with AVX2, g++, and Python 3.11 or newer. The four agents run on CPU. The [BERT rerankers](baselines/#bert-base-and-bert-large) require a CUDA GPU.
 
 ```bash
 git clone https://github.com/RZFan525/beating-bert-without-neural-network
@@ -79,7 +81,7 @@ python3 run.py test D --sets ms beir13
 python3 results/export.py --out work/check-D D
 ```
 
-We fixed each program before the final evaluation and refitted it on all 502,939 labeled training queries. Multithreading can change the last digits on a new fit. See [baselines](baselines/) for the settings of the other five systems, [scores](results/scores.csv) for every dataset and [paired intervals](results/paired.csv) for uncertainty across queries.
+We fixed each program before the final evaluation and refitted it on all 502,939 labeled training queries. Multithreading can change the last digits on a new fit. See [baselines](baselines/) for the settings of the seven comparison systems, [scores](results/scores.csv) for every dataset and [paired intervals](results/paired.csv) for uncertainty across queries.
 
 The [environment](experiment/) includes the original Chinese instructions, Python locks, system package inventory and a portable Slurm launcher. The release omits conversation histories, private workspaces, logs, credentials, raw collections, model weights and indexes.
 

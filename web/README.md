@@ -2,6 +2,8 @@
 
 The English and Chinese articles come from [post.md](../post.md) and [post.zh.md](../post.zh.md). Switching languages opens the other article at the top in the same tab. The outline uses the headings from each article. The figures live under [docs/figures](../docs/figures/) and both result tables come from [results](../results/).
 
+The build runs [overview.py](overview.py) to regenerate all four versions of the results chart from [measured scores](../results/scores.csv) and [published scores](../results/published.csv). Rows are sorted by unrounded MS MARCO MRR@10. The BEIR column averages Recall@100 over 13 datasets with equal weights. A dash indicates a missing result. The BERT rows use the measured rerankers. Only SPLADE-v3 and RankLLaMA-13B use published scores.
+
 ## Build and preview
 
 Use Python 3 in the repository root.

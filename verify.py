@@ -8,7 +8,8 @@ from pathlib import Path
 from statistics import fmean
 
 RESULTS = Path(__file__).resolve().parent / "results"
-SYSTEMS = ("A", "B", "C", "D", "BM25", "BM25-tuned", "BM25-RM3", "ANCE", "BGE-base")
+SYSTEMS = ("A", "B", "C", "D", "BM25", "BM25-tuned", "BM25-RM3", "ANCE", "BGE-base",
+           "BERT-base", "BERT-large")
 METRICS = ("mrr10", "ndcg10", "recall100", "recall1000", "success5")
 WEIGHTS = tuple(1 / math.log2(i + 2) for i in range(10))
 BEIR = {"beir-" + name for name in (
@@ -112,7 +113,7 @@ def verify_system(name, summary, shared, marco):
 def main():
     saved = read("scores.csv")
     summary = {(r["system"], r["test"]): r for r in saved}
-    require(len(summary) == len(saved) == 153, "Expected 9 x (16 test sets + 1 macro average)")
+    require(len(summary) == len(saved) == 187, "Expected 11 x (16 test sets + 1 macro average)")
     shared, marco, totals = {}, {}, {}
     print("              MS MARCO                            DL19     DL20     BEIR-13")
     print("System        MRR@10   nDCG@10  R@100    R@1000   nDCG@10  nDCG@10  nDCG@10  R@100")
@@ -128,10 +129,10 @@ def main():
         delta = totals[a][t][j] - totals[b][t][j]
         match(delta, r["difference"], f"{a} - {b} {t} {m}")
         distinct.add((frozenset((a, b)), t, m))
-    require(len(distinct) == len(pairs) == 36 * 22, "Incomplete paired scores")
-    print(f"\nVerified {len(shared):,} queries per system, 144 test runs and 9 BEIR macro averages.")
+    require(len(distinct) == len(pairs) == 55 * 22, "Incomplete paired scores")
+    print(f"\nVerified {len(shared):,} queries per system, 176 test runs and 11 BEIR macro averages.")
     print("Five metrics per run match the saved evaluator and trec_eval scores.")
-    print("All 792 paired differences match. Bootstrap intervals are supplied separately.")
+    print("All 1,210 paired differences match. Bootstrap intervals are supplied separately.")
     print("MS MARCO first-place counts:", ", ".join(
         f"{s} {sum(q[s] == 1 for q in marco.values())}" for s in SYSTEMS))
 

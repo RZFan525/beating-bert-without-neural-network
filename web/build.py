@@ -6,6 +6,7 @@ import re
 from string import Template
 
 from markdown_it import MarkdownIt
+from overview import build_overviews
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -70,8 +71,8 @@ def render(zh, output, revision):
         assert (OUT / f"figures/overview{size}{suffix}.svg").exists()
     body, count = re.subn(r'<p><img src="docs/figures/overview(?:\.zh)?\.svg" alt="([^"]+)" /></p>',
                           lambda m: f'<picture><source media="(max-width: 545px)" '
-                          f'srcset="{assets}figures/overview-small{suffix}.svg" width="392" height="666">'
-                          f'<img src="{assets}figures/overview{suffix}.svg" width="652" height="666" '
+                          f'srcset="{assets}figures/overview-small{suffix}.svg?v={revision}" width="392" height="666">'
+                          f'<img src="{assets}figures/overview{suffix}.svg?v={revision}" width="652" height="666" '
                           f'alt="{m[1]}"></picture>', body)
     assert count == 1
     body, count = re.subn(r'<p><a href="results/tables(?:\.zh)?\.md">([^<]+)</a></p>',
@@ -109,10 +110,12 @@ def render(zh, output, revision):
 
 
 if __name__ == "__main__":
+    build_overviews()
     # Give both language links the same cache key whenever either page changes.
     inputs = [Path(__file__), HERE / "layout.html", ROOT / "post.md", ROOT / "post.zh.md",
               ROOT / "results/tables.md", ROOT / "results/tables.zh.md",
-              OUT / "assets/blog.css", OUT / "assets/blog.js", OUT / "assets/mark.svg"]
+              OUT / "assets/blog.css", OUT / "assets/blog.js", OUT / "assets/mark.svg",
+              *sorted((OUT / "figures").glob("overview*.svg"))]
     version = sha256(b"".join(path.read_bytes() for path in inputs)).hexdigest()[:10]
     # The gh-pages branch serves docs/. Keep a complete copy at the main branch root.
     for directory in (ROOT, OUT):
