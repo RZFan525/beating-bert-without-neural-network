@@ -11,6 +11,12 @@ Each folder links to a program description, its original source, its resources a
 
 All four have the same interface: `fit` learns from labeled queries, `build` indexes a collection without labels, `load` returns a function from a query to a ranked list of ids. None has a neural network or gradient descent, in fitting or in search. All run on CPU.
 
+## Iteration histories
+
+Each entry summarizes one numbered experiment or diagnostic from the original dashboard. The four histories document changes, failed attempts and corrections. Scores in these notes come from development experiments. See the [results](../results/tables.zh.md) for the final evaluation.
+
+[Agent A（86 条）](A/iterations.zh.md) · [Agent B（96 条）](B/iterations.zh.md) · [Agent C（225 条）](C/iterations.zh.md) · [Agent D（109 条）](D/iterations.zh.md)
+
 ## Side by side
 
 | | A | B | C | D |
