@@ -97,11 +97,7 @@ summary::-webkit-details-marker { display: none }
   padding: clamp(3rem,5vw,4.75rem) 0 clamp(3rem,4.6vw,4.5rem); border-bottom: 1px solid var(--line) }
 .headline { min-width: 0 }
 .meta { display: flex; align-items: center; gap: .9rem; color: var(--sub); font-size: .92rem; line-height: 1.45; font-weight: 450; margin-bottom: 1.48rem }
-.topic { display: flex; gap: .52rem; align-items: center; font-weight: 750; letter-spacing: .055em; color: var(--accent) }
-.topic::before { content: ""; height: .5rem; width: .5rem; border-radius: 50%; background: currentColor }
-.meta time::before, .meta time::after { content: "/"; color: var(--faint); opacity: .7; font-weight: 400 }
-.meta time::before { margin-right: .9rem }
-.meta time::after { margin-left: .9rem }
+.meta time::after { content: "/"; margin-left: .9rem; color: var(--faint); opacity: .7; font-weight: 400 }
 h1 { font-size: clamp(2.6rem,5.25vw,4.3rem); line-height: 1.04; font-weight: 700; letter-spacing: -.065em }
 h1 span { display: block; margin: .18em 0 0 -.015em; font: italic 435 .755em/1.13 var(--serif); letter-spacing: -.037em; text-wrap: balance }
 .sketch { display: block; max-width: 100%; width: 100%; height: auto; mix-blend-mode: multiply }
@@ -206,7 +202,6 @@ body:has(dialog[open]) { overflow: hidden }
   h1 { font-size: 5.36vw }
   h1 span { font-size: .745em }
   .meta { margin-bottom: 1rem; font-size: .82rem; gap: .63rem }
-  .meta time::before { margin-right: .63rem }
   .meta time::after { margin-left: .63rem }
   .contents { position: static; border-block: 1px solid var(--line); margin-bottom: 2.1rem; font-size: 1rem }
   .contents summary { justify-content: space-between; padding-block: .92rem; letter-spacing: .09em; font-size: .84rem }
