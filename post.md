@@ -119,8 +119,6 @@ Now follow C’s row across to the right. Switch collections and ask how many re
 
 This time, each program could read the new documents and rebuild its index. There were no new labels and no retraining. Averaged over the 13 datasets, all four programs beat BM25 and ANCE, and all four lost to BGE-base. On just one dataset, all four beat BGE-base.
 
-I looked it up. It’s called Touché. D came first at 0.593. What surprised me was that even BM25 with its default settings (0.583) beat A, B and C.
-
 [See all results, including TREC DL and all 13 BEIR datasets](results/tables.md)
 
 ## What did each agent come up with?
