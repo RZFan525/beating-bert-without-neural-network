@@ -1,6 +1,6 @@
 # Beating BERT without Neural Network
 
-[Read the blog](https://rzfan525.github.io/beating-bert-without-neural-network/) · [中文](https://rzfan525.github.io/beating-bert-without-neural-network/zh/) · [English Markdown](post.md) · [中文 Markdown](post.zh.md)
+[Read the blog](https://rzfan525.github.io/beating-bert-without-neural-network/) · [中文blog](https://rzfan525.github.io/beating-bert-without-neural-network/zh/)
 
 Four coding agents independently built passage retrievers without neural networks or gradient descent. The strongest one scored **0.370 MRR@10** on MS MARCO Passage dev.small. This repository contains the experimental inputs, the four submitted programs, five baselines and the data needed to check the scores offline.
 
