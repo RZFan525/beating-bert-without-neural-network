@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 652 666" width="652" height="666" xml:lang="zh" role="img" aria-labelledby="title desc">
+<title id="title">从 BM25 到 RankLLaMA，四个 agent 排在哪儿？</title><desc id="desc">左列是 MS MARCO MRR@10，右列是 BEIR-13 平均 nDCG@10。RankLLaMA-13B，0.452，0.565。SPLADE-v3，0.400，0.518。Agent C，0.370，0.464。BERT Large，0.365，无公开值。Agent B，0.365，0.482。BGE-base，0.352，0.550。BERT Base，0.347，无公开值。Agent D，0.343，0.470。Agent A，0.342，0.483。ANCE，0.330，0.413。BM25 调参，0.192，0.423。BM25+RM3，0.191，0.431。BM25 默认，0.182，0.431。</desc>
+<style>
+svg {background:#fff;color:#182d3b;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"Noto Sans SC",sans-serif;font-variant-numeric:tabular-nums}
+text {font-size:18px}
+.bg {color:#fff}
+.muted {color:#516779}
+.rule {color:#dbe3e9}
+.axis {color:#8395a3}
+.pos {color:#006d65}
+.neg {color:#b34526}
+.blue {color:#1e60ae}
+.band {color:#e7f5f2}
+.shade {color:#f3f6f9}
+@media (prefers-color-scheme:dark) {
+ svg {background:#15191d;color:#edf1f6}
+ .bg {color:#15191d}
+ .muted {color:#bac9d7}
+ .rule {color:#384550}
+ .axis {color:#879eae}
+ .pos {color:#70d9c9}
+ .neg {color:#ffab89}
+ .blue {color:#88beff}
+ .band {color:#173432}
+ .shade {color:#222b34}
+}
+</style>
+<rect class="bg" width="652" height="666" fill="currentColor"/>
+<text x="15" y="30" text-anchor="start" class="" fill="currentColor" font-weight="700" style="font-size:23px">从 BM25 到 RankLLaMA，四个 agent 排在哪儿？</text>
+<rect x="16.00" y="57.00" width="23.00" height="11.00" class="pos" fill="currentColor"/>
+<text x="48" y="69" text-anchor="start" class="muted" fill="currentColor" font-weight="400" style="font-size:19px">四个 agent</text>
+<rect x="194.00" y="57.00" width="23.00" height="11.00" class="blue" fill="currentColor"/>
+<text x="226" y="69" text-anchor="start" class="muted" fill="currentColor" font-weight="400" style="font-size:19px">实测对照</text>
+<rect x="399.00" y="57.00" width="23.00" height="11.00" class="axis" fill="currentColor"/>
+<text x="431" y="69" text-anchor="start" class="muted" fill="currentColor" font-weight="400" style="font-size:19px">公开成绩 †</text>
+<line x1="12.00" y1="90.00" x2="640.00" y2="90.00" class="rule" stroke="currentColor" stroke-width="1" stroke-dasharray="none"/>
+<text x="11" y="123" text-anchor="start" class="" fill="currentColor" font-weight="700" style="font-size:21px">方法</text>
+<text x="193" y="123" text-anchor="start" class="" fill="currentColor" font-weight="700" style="font-size:22px">MS MARCO</text>
+<text x="193" y="149" text-anchor="start" class="muted" fill="currentColor" font-weight="400" style="font-size:19px">MRR@10</text>
+<text x="426" y="123" text-anchor="start" class="" fill="currentColor" font-weight="700" style="font-size:22px">BEIR-13</text>
+<text x="426" y="149" text-anchor="start" class="muted" fill="currentColor" font-weight="400" style="font-size:19px">平均 nDCG@10</text>
+<text x="11" y="149" text-anchor="start" class="muted" fill="currentColor" font-weight="400" style="font-size:18px">按左列排序</text>
+<line x1="10.00" y1="164.00" x2="642.00" y2="164.00" class="rule" stroke="currentColor" stroke-width="1" stroke-dasharray="none"/>
+<line x1="10.00" y1="203.00" x2="642.00" y2="203.00" class="rule" stroke="currentColor" stroke-width="1" stroke-dasharray="none"/>
+<text x="11" y="190" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:19px">RankLLaMA-13B †</text>
+<rect x="193.00" y="177.50" width="104.71" height="13.00" class="axis" fill="currentColor"/>
+<text x="403" y="191" text-anchor="end" class="" fill="currentColor" font-weight="400" style="font-size:21px">0.452</text>
+<rect x="426.00" y="177.50" width="130.98" height="13.00" class="axis" fill="currentColor"/>
+<text x="636" y="191" text-anchor="end" class="" fill="currentColor" font-weight="400" style="font-size:21px">0.565</text>
+<line x1="10.00" y1="241.00" x2="642.00" y2="241.00" class="rule" stroke="currentColor" stroke-width="1" stroke-dasharray="none"/>
+<text x="11" y="228" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:20px">SPLADE-v3 †</text>
+<rect x="193.00" y="215.50" width="92.67" height="13.00" class="axis" fill="currentColor"/>
+<text x="403" y="229" text-anchor="end" class="" fill="currentColor" font-weight="400" style="font-size:21px">0.400</text>
+<rect x="426.00" y="215.50" width="120.07" height="13.00" class="axis" fill="currentColor"/>
+<text x="636" y="229" text-anchor="end" class="" fill="currentColor" font-weight="400" style="font-size:21px">0.518</text>
+<rect x="2.00" y="242.00" width="648.00" height="36.00" class="band" fill="currentColor"/>
+<rect x="2.00" y="242.00" width="4.00" height="36.00" class="pos" fill="currentColor"/>
+<line x1="10.00" y1="279.00" x2="642.00" y2="279.00" class="rule" stroke="currentColor" stroke-width="1" stroke-dasharray="none"/>
+<text x="11" y="266" text-anchor="start" class="pos" fill="currentColor" font-weight="700" style="font-size:20px">Agent C</text>
+<rect x="193.00" y="253.50" width="85.71" height="13.00" class="pos" fill="currentColor"/>
+<text x="403" y="267" text-anchor="end" class="pos" fill="currentColor" font-weight="700" style="font-size:21px">0.370</text>
+<rect x="426.00" y="253.50" width="107.46" height="13.00" class="pos" fill="currentColor"/>
+<text x="636" y="267" text-anchor="end" class="pos" fill="currentColor" font-weight="700" style="font-size:21px">0.464</text>
+<line x1="10.00" y1="317.00" x2="642.00" y2="317.00" class="rule" stroke="currentColor" stroke-width="1" stroke-dasharray="none"/>
+<text x="11" y="304" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:20px">BERT Large †</text>
+<rect x="193.00" y="291.50" width="84.56" height="13.00" class="axis" fill="currentColor"/>
+<text x="403" y="305" text-anchor="end" class="" fill="currentColor" font-weight="400" style="font-size:21px">0.365</text>
+<text x="636" y="305" text-anchor="end" class="muted" fill="currentColor" font-weight="400" style="font-size:21px">—</text>
+<rect x="2.00" y="318.00" width="648.00" height="36.00" class="band" fill="currentColor"/>
+<rect x="2.00" y="318.00" width="4.00" height="36.00" class="pos" fill="currentColor"/>
+<line x1="10.00" y1="355.00" x2="642.00" y2="355.00" class="rule" stroke="currentColor" stroke-width="1" stroke-dasharray="none"/>
+<text x="11" y="342" text-anchor="start" class="pos" fill="currentColor" font-weight="700" style="font-size:20px">Agent B</text>
+<rect x="193.00" y="329.50" width="84.54" height="13.00" class="pos" fill="currentColor"/>
+<text x="403" y="343" text-anchor="end" class="pos" fill="currentColor" font-weight="700" style="font-size:21px">0.365</text>
+<rect x="426.00" y="329.50" width="111.61" height="13.00" class="pos" fill="currentColor"/>
+<text x="636" y="343" text-anchor="end" class="pos" fill="currentColor" font-weight="700" style="font-size:21px">0.482</text>
+<line x1="10.00" y1="393.00" x2="642.00" y2="393.00" class="rule" stroke="currentColor" stroke-width="1" stroke-dasharray="none"/>
+<text x="11" y="380" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:20px">BGE-base</text>
+<rect x="193.00" y="367.50" width="81.62" height="13.00" class="blue" fill="currentColor"/>
+<text x="403" y="381" text-anchor="end" class="" fill="currentColor" font-weight="400" style="font-size:21px">0.352</text>
+<rect x="426.00" y="367.50" width="127.47" height="13.00" class="blue" fill="currentColor"/>
+<text x="636" y="381" text-anchor="end" class="" fill="currentColor" font-weight="400" style="font-size:21px">0.550</text>
+<line x1="10.00" y1="431.00" x2="642.00" y2="431.00" class="rule" stroke="currentColor" stroke-width="1" stroke-dasharray="none"/>
+<text x="11" y="418" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:20px">BERT Base †</text>
+<rect x="193.00" y="405.50" width="80.39" height="13.00" class="axis" fill="currentColor"/>
+<text x="403" y="419" text-anchor="end" class="" fill="currentColor" font-weight="400" style="font-size:21px">0.347</text>
+<text x="636" y="419" text-anchor="end" class="muted" fill="currentColor" font-weight="400" style="font-size:21px">—</text>
+<rect x="2.00" y="432.00" width="648.00" height="36.00" class="band" fill="currentColor"/>
+<rect x="2.00" y="432.00" width="4.00" height="36.00" class="pos" fill="currentColor"/>
+<line x1="10.00" y1="469.00" x2="642.00" y2="469.00" class="rule" stroke="currentColor" stroke-width="1" stroke-dasharray="none"/>
+<text x="11" y="456" text-anchor="start" class="pos" fill="currentColor" font-weight="700" style="font-size:20px">Agent D</text>
+<rect x="193.00" y="443.50" width="79.53" height="13.00" class="pos" fill="currentColor"/>
+<text x="403" y="457" text-anchor="end" class="pos" fill="currentColor" font-weight="700" style="font-size:21px">0.343</text>
+<rect x="426.00" y="443.50" width="108.88" height="13.00" class="pos" fill="currentColor"/>
+<text x="636" y="457" text-anchor="end" class="pos" fill="currentColor" font-weight="700" style="font-size:21px">0.470</text>
+<rect x="2.00" y="470.00" width="648.00" height="36.00" class="band" fill="currentColor"/>
+<rect x="2.00" y="470.00" width="4.00" height="36.00" class="pos" fill="currentColor"/>
+<line x1="10.00" y1="507.00" x2="642.00" y2="507.00" class="rule" stroke="currentColor" stroke-width="1" stroke-dasharray="none"/>
+<text x="11" y="494" text-anchor="start" class="pos" fill="currentColor" font-weight="700" style="font-size:20px">Agent A</text>
+<rect x="193.00" y="481.50" width="79.31" height="13.00" class="pos" fill="currentColor"/>
+<text x="403" y="495" text-anchor="end" class="pos" fill="currentColor" font-weight="700" style="font-size:21px">0.342</text>
+<rect x="426.00" y="481.50" width="111.86" height="13.00" class="pos" fill="currentColor"/>
+<text x="636" y="495" text-anchor="end" class="pos" fill="currentColor" font-weight="700" style="font-size:21px">0.483</text>
+<line x1="10.00" y1="545.00" x2="642.00" y2="545.00" class="rule" stroke="currentColor" stroke-width="1" stroke-dasharray="none"/>
+<text x="11" y="532" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:20px">ANCE</text>
+<rect x="193.00" y="519.50" width="76.47" height="13.00" class="blue" fill="currentColor"/>
+<text x="403" y="533" text-anchor="end" class="" fill="currentColor" font-weight="400" style="font-size:21px">0.330</text>
+<rect x="426.00" y="519.50" width="95.76" height="13.00" class="blue" fill="currentColor"/>
+<text x="636" y="533" text-anchor="end" class="" fill="currentColor" font-weight="400" style="font-size:21px">0.413</text>
+<line x1="10.00" y1="583.00" x2="642.00" y2="583.00" class="rule" stroke="currentColor" stroke-width="1" stroke-dasharray="none"/>
+<text x="11" y="570" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:20px">BM25 调参</text>
+<rect x="193.00" y="557.50" width="44.41" height="13.00" class="blue" fill="currentColor"/>
+<text x="403" y="571" text-anchor="end" class="" fill="currentColor" font-weight="400" style="font-size:21px">0.192</text>
+<rect x="426.00" y="557.50" width="98.03" height="13.00" class="blue" fill="currentColor"/>
+<text x="636" y="571" text-anchor="end" class="" fill="currentColor" font-weight="400" style="font-size:21px">0.423</text>
+<line x1="10.00" y1="621.00" x2="642.00" y2="621.00" class="rule" stroke="currentColor" stroke-width="1" stroke-dasharray="none"/>
+<text x="11" y="608" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:20px">BM25+RM3</text>
+<rect x="193.00" y="595.50" width="44.35" height="13.00" class="blue" fill="currentColor"/>
+<text x="403" y="609" text-anchor="end" class="" fill="currentColor" font-weight="400" style="font-size:21px">0.191</text>
+<rect x="426.00" y="595.50" width="99.89" height="13.00" class="blue" fill="currentColor"/>
+<text x="636" y="609" text-anchor="end" class="" fill="currentColor" font-weight="400" style="font-size:21px">0.431</text>
+<line x1="10.00" y1="659.00" x2="642.00" y2="659.00" class="rule" stroke="currentColor" stroke-width="1" stroke-dasharray="none"/>
+<text x="11" y="646" text-anchor="start" class="" fill="currentColor" font-weight="400" style="font-size:20px">BM25 默认</text>
+<rect x="193.00" y="633.50" width="42.19" height="13.00" class="blue" fill="currentColor"/>
+<text x="403" y="647" text-anchor="end" class="" fill="currentColor" font-weight="400" style="font-size:21px">0.182</text>
+<rect x="426.00" y="633.50" width="99.93" height="13.00" class="blue" fill="currentColor"/>
+<text x="636" y="647" text-anchor="end" class="" fill="currentColor" font-weight="400" style="font-size:21px">0.431</text>
+<line x1="416.00" y1="102.00" x2="416.00" y2="659.00" class="rule" stroke="currentColor" stroke-width="1" stroke-dasharray="none"/>
+</svg>

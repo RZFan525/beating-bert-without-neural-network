@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="$lang" data-article="$active">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$title · $owner</title>
+  <meta name="author" content="$owner">
+  <meta name="description" content="$description">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="$title">
+  <meta property="og:description" content="$description">
+  <meta property="og:url" content="$canonical">
+  <meta name="citation_title" content="$title">
+  <meta name="citation_author" content="Fan, Run-Ze">
+  <meta name="citation_publication_date" content="2026">
+  <meta name="citation_public_url" content="$home">
+  <link rel="canonical" href="$canonical">
+  <link rel="alternate" hreflang="en" href="$home">
+  <link rel="alternate" hreflang="zh-CN" href="${home}zh/">
+  <link rel="alternate" hreflang="x-default" href="$home">
+  <link rel="icon" href="${base}assets/mark.svg" type="image/svg+xml">
+  <script>try{const t=localStorage.getItem('bert-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
+  <link rel="stylesheet" href="${base}assets/blog.css">
+  <script defer src="${base}assets/blog.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#article">$skip</a>
+<header class="bar">
+  <div class="wrap">
+    <a class="author" href="https://rzfan525.github.io/"><img src="${base}assets/mark.svg" width="32" height="32" alt="">$owner</a>
+    <nav aria-label="$lang_label" class="languages">
+      <a href="$en_link" lang="en" hreflang="en" $here_en>English</a>
+      <a href="$zh_link" lang="zh-CN" hreflang="zh-CN" $here_zh>中文</a>
+    </nav>
+    <a class="github" href="$repo">GitHub<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+    <button type="button" id="theme" aria-label="$theme" title="$theme" hidden>
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14a9 9 0 0 1-10.9-11A9 9 0 1 0 20.8 14Z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+    </button>
+  </div>
+  <div id="progress" aria-hidden="true"></div>
+</header>
+<main class="wrap">
+  <div class="hero columns">
+    <div class="heading">
+      <div class="eyebrow">$discipline</div>
+      <h1>Beating <em>BERT</em> <span>without Neural Network</span></h1>
+      <div class="meta"><time datetime="2026">2026</time><span>$read</span><a href="#citation">$cite<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v11m-4-4 4 4 4-4"/></svg></a></div>
+    </div>
+    <a class="teaser" href="#results" title="$chart_label">
+      <div class="metric"><span>MS MARCO</span>MRR@10 ↑</div>
+      <ul>$bars</ul>
+    </a>
+  </div>
+  <div class="columns reading">
+    <aside>
+      <details class="toc" open>
+        <summary>$menu</summary>
+        <nav aria-label="$menu">$nav</nav>
+        <a class="top-link" href="#top">↑ &nbsp;$top</a>
+      </details>
+    </aside>
+    <article id="article" tabindex="-1">
+$body
+    </article>
+  </div>
+</main>
+<footer class="wrap">
+  <span>© 2026 $owner <a href="$license">CC BY 4.0</a></span>
+  <a href="$source_href">$source</a>
+  <a href="#top">$top ↑</a>
+</footer>
+</body>
+</html>

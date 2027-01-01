@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="zh-CN" data-article="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beating BERT without Neural Network · Run-Ze Fan</title>
+  <meta name="author" content="Run-Ze Fan">
+  <meta name="description" content="四个独立的 agent 不用神经网络，从 884 万段文字里找答案。MS MARCO 上最高 MRR@10 达到 0.370。它们是怎么做到的？">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Beating BERT without Neural Network">
+  <meta property="og:description" content="四个独立的 agent 不用神经网络，从 884 万段文字里找答案。MS MARCO 上最高 MRR@10 达到 0.370。它们是怎么做到的？">
+  <meta property="og:url" content="https://rzfan525.github.io/beating-bert-without-neural-network/zh/">
+  <meta name="citation_title" content="Beating BERT without Neural Network">
+  <meta name="citation_author" content="Fan, Run-Ze">
+  <meta name="citation_publication_date" content="2026">
+  <meta name="citation_public_url" content="https://rzfan525.github.io/beating-bert-without-neural-network/">
+  <link rel="canonical" href="https://rzfan525.github.io/beating-bert-without-neural-network/zh/">
+  <link rel="alternate" hreflang="en" href="https://rzfan525.github.io/beating-bert-without-neural-network/">
+  <link rel="alternate" hreflang="zh-CN" href="https://rzfan525.github.io/beating-bert-without-neural-network/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://rzfan525.github.io/beating-bert-without-neural-network/">
+  <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+  <script>try{const t=localStorage.getItem('bert-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
+  <link rel="stylesheet" href="../assets/blog.css">
+  <script defer src="../assets/blog.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header class="bar">
+  <div class="wrap">
+    <a class="author" href="https://rzfan525.github.io/"><img src="../assets/mark.svg" width="32" height="32" alt="">Run-Ze Fan</a>
+    <nav aria-label="语言" class="languages">
+      <a href="../" lang="en" hreflang="en" >English</a>
+      <a href="./" lang="zh-CN" hreflang="zh-CN" aria-current="page">中文</a>
+    </nav>
+    <a class="github" href="https://github.com/RZFan525/beating-bert-without-neural-network">GitHub<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+    <button type="button" id="theme" aria-label="切换深色模式" title="切换深色模式" hidden>
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14a9 9 0 0 1-10.9-11A9 9 0 1 0 20.8 14Z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+    </button>
+  </div>
+  <div id="progress" aria-hidden="true"></div>
+</header>
+<main class="wrap">
+  <div class="hero columns">
+    <div class="heading">
+      <div class="eyebrow">信息检索</div>
+      <h1>Beating <em>BERT</em> <span>without Neural Network</span></h1>
+      <div class="meta"><time datetime="2026">2026</time><span>阅读约 11 分钟</span><a href="#citation">引用<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v11m-4-4 4 4 4-4"/></svg></a></div>
+    </div>
+    <a class="teaser" href="#results" title="查看完整对比">
+      <div class="metric"><span>MS MARCO</span>MRR@10 ↑</div>
+      <ul><li><span>Agent C</span><b>0.370</b><div aria-hidden="true"><i style="width:92.492%"></i></div></li><li><span>BERT Large (2019)</span><b>0.365</b><div aria-hidden="true"><i style="width:91.250%"></i></div></li><li><span>BM25 默认</span><b>0.182</b><div aria-hidden="true"><i style="width:45.525%"></i></div></li></ul>
+    </a>
+  </div>
+  <div class="columns reading">
+    <aside>
+      <details class="toc" open>
+        <summary>目录</summary>
+        <nav aria-label="目录"><a href="#search">从一次搜索说起</a><a href="#results">实验成绩</a><a href="#methods">四个 agent 的做法</a><div class="agents"><a href="#agent-a" aria-label="Agent A">A</a><a href="#agent-b" aria-label="Agent B">B</a><a href="#agent-c" aria-label="Agent C">C</a><a href="#agent-d" aria-label="Agent D">D</a></div><a href="#acknowledgments">致谢</a><a href="#citation">引用</a><a href="#appendix">附录</a></nav>
+        <a class="top-link" href="#top">↑ &nbsp;回到顶部</a>
+      </details>
+    </aside>
+    <article id="article" tabindex="-1">
+<p>Jiayi Weng 的 blog <a href="https://trinkle23897.github.io/beating-neural-nets/">Beating Neural Nets with Code</a> 带起了这波 Heuristic Learning 的热潮，大家似乎更多的聚焦在CV和Robotics领域，作为NLPer，非常好奇让frontier model不用神经网络，不用梯度下降，能否击败LLM前时代之王BERT。</p>
+<p>说到启发式学习，我首先想到的BM25，一个简单的公式可以统治Information Retrieval领域这么多年，所以我觉得IR领域非常有潜力存在一个启发式学习算法来干掉Bert。</p>
+<p>果然，我的claude code + opus 5.6跑了35个小时后成功干掉了BERT。</p>
+<p>我用4个独立的agent和environment去探索。在 <a href="https://ir-datasets.com/msmarco-passage.html#msmarco-passage/dev/small">MS MARCO 段落检索</a>上，最高一次的 MRR@10 是 <strong>0.370</strong>。<a href="https://arxiv.org/pdf/1901.04085">2019 年 BERT Large 的论文成绩是 0.365</a>。当年 BERT 负责给 BM25 挑好的 1000 段文字重新排序。而我们的算法得自己从 884 万段里找。</p>
+<p>我又测试了基于BERT改进的算法ANCE (<a href="https://arxiv.org/abs/2007.00808">Approximate Nearest Neighbor Negative Contrastive Learning for Dense Text Retrieval</a>) 和 大规模预训练过的 <a href="https://github.com/FlagOpen/FlagEmbedding">BGE-base</a>。四个Agent都赢了 ANCE（0.330），其中两个还赢了 BGE-base（0.352）。</p>
+<h2 id="search">Heuristic Learning for Search</h2>
+<p>先拿个例子，带大家感受一下 Heuristic Learning 在 search 里是怎么用的。</p>
+<p>上面那个跑了 35 个多小时的 agent，咱们叫它 B。我翻了翻 B 的实验计划，排在第一位的是这么一条搜索。</p>
+<blockquote class="query"><p>how long does ups ground usually take</p></blockquote>
+<p>UPS 陆运一般要几天？</p>
+<p>B 先写了个 BM25。搜出来的第一条，翻译成中文是这样的。</p>
+<blockquote>
+<p>UPS 预估的送达时间准吗？从加拿大寄到美国，走 DHL 要多久？UPS 寄个包裹通常要多久？</p>
+</blockquote>
+<p>我问了它一个问题，它反过来问了我三个。</p>
+<p>再看ground truth，第一句就给了答案。</p>
+<blockquote>
+<p>Ground shipping via UPS takes 1-5 days depending on your location.</p>
+</blockquote>
+<p>一到五天，取决于你住在哪儿。就这么一句话，排在<strong>第 14,573 名</strong>。</p>
+<p>换你来改这个搜索引擎，你会怎么改？</p>
+<p>一个很自然的想法是，把 <em>how long does … take</em> 这些词去掉。你看，排第一的那段话之所以能拿这么多分，不就因为它把问题又问了一遍吗？</p>
+<p>可要是只剩下 <em>UPS Ground</em>，我把问题换成“UPS 陆运要多少钱”，搜出来的东西岂不一模一样？</p>
+<p>B 在动手改代码之前，先在实验计划里写下了自己的猜想。大意是这样。</p>
+<p><strong>看到问题里的 how long，就去答案里找 days。至于答案里有没有 long，倒没那么重要。</strong></p>
+<p>这事儿说起来挺自然。你问快递小哥“还要多久”，想听到的是“明天”“后天”“再等三天”。谁会等着听他说“多久”呢？</p>
+<p>可我们总不能把“多久”配“天”、“多少钱”配“元”一条条写进代码里吧？</p>
+<p>我们手上有 49 万多条查询，每条都配了人挑出来的答案。B 先让程序数一数，用户搜了 <em>long</em>，有多少答案也写了 <em>long</em>？换成 <em>ground</em> 呢？这样每个词都能算出一个分数。</p>
+<p>怎么知道这招有没有用？B 在另外一万道练习题上试了两种改法，看看跟原来的 BM25 比，有多少道题的标注答案挤进了前十，又有多少被挤了出去。</p>
+<ul>
+<li><strong>删掉常用词。</strong> 一个词要是在超过 10% 的段落里都出现过，就不要了。这样改，进来 102 道，掉出去 175 道。</li>
+<li><strong>从问答里学每个词该给几分。</strong> 进来 370 道，掉出去 161 道。</li>
+</ul>
+<p>第二个办法留下。接着，B 又让程序从那 49 万多条问答里学，用户没敲进搜索框的词，哪些反倒经常出现在答案里？这样，搜 <em>how long</em> 的时候，程序就有机会给 <em>days</em> 这样的词加分。</p>
+<p>再搜一次 UPS。第 14,573 名变成了第 268 名。</p>
+<p>我特意看了一眼第一名。还是那三个问号。</p>
+<p>这下 B 有新问题要解决了。答案已经找回来了，怎么把它排到前面？</p>
+<p>刚才我们一直在猜，用户搜了 <em>how long</em>，答案里可能会写什么？B 又把这件事倒过来做了一遍。</p>
+<p><strong>假如这段passage正是用户要找的答案，那他应该搜索什么？</strong></p>
+<p>我们也来猜一次。我随手编了两句话，每句话里只准选一个词，赌用户搜过它。你会选哪个？</p>
+<blockquote>
+<p>① UPS Ground 在美国境内通常需要一到五个工作日。</p>
+<p>② 这款咖啡机售价 99 美元，下单时可选 UPS Ground 配送。</p>
+</blockquote>
+<p>第一句我会圈 <em>UPS</em>。第二句，我会圈“咖啡机”。</p>
+<p>现在打开搜索框，里面是 <em>how long does ups ground usually take</em>。第一句猜中了，第二句没猜中。</p>
+<p>两句话里，<em>UPS Ground</em> 都出现了恰好一次。可第一句专门在讲 UPS，第二句只是卖咖啡机的时候顺嘴提了一下。<strong>同样命中了 UPS，我更愿意给第一句多加点分。</strong></p>
+<p>启发式学习怎么学会猜？还是用那 49 万多条问答。把问题盖住，让程序给答案里的词挨个打分。一个词出现了几次，第一次出现在哪儿，旁边挨着什么词，都是线索。再揭开问题一看，就知道哪些词猜对了。这样练多了，程序就学会了给每个词估个概率，猜它有多大可能被人敲进搜索框。</p>
+<p>B 还专门留了 3 万段文字考自己。去掉怎么猜都对和怎么猜都错的题，每段只许猜一个词。挑 TF-IDF 最高的词，猜中率是 39.4%。用 B 的办法，猜中率到了 <strong>72.5%</strong>。</p>
+<p>当然，开头那三个问号里，我也能猜中 <em>UPS</em>。光靠这一招，还分不清一段话是在提问还是在回答。所以 B 在排搜索结果时，会看每段话里那些最有把握的猜测跟用户实际搜的词对上了多少，再结合其他线索一起打分。</p>
+<p>到最后，标注员挑的那段话排到了第八。那第一名呢？</p>
+<blockquote>
+<p>在美国境内，UPS 陆运一般要一到五个工作日。同一个州通常一天，横跨美国要四到五天。</p>
+</blockquote>
+<p>要是我在搜索这个问题，读到第一名已经足够了。所以这个题来说，agent写的启发式学习算法搜出来的比ground truth还好。</p>
+<p>这就是这次实验里 agent 在干的活。<strong>读几条搜错的结果，猜哪里出了问题，动手改代码，再拿一批题看看，改对了多少，又改错了多少。</strong> 这一圈跑完，下一步改什么，也由它自己决定。</p>
+<h2 id="results">到底能打到什么水平？</h2>
+<p>先说一个有点扫兴的细节。刚才那道题，满分 1 分，最后只得了 <strong>1/8 分</strong>。</p>
+<p>MS MARCO 的计分程序会从上往下找第一段被标为相关的文字。排第一得 1 分，排第二得 1/2 分，排第八得 1/8 分，前十都没找到就得零分。把所有问题的得分平均一下，就是 MRR@10。</p>
+<p>在训练集和开发集环境中迭代好，agent正式交卷时，我把四个 agent 的最终算法都锁定，再去用全部 502,939 条训练查询重新训练各自的程序，再拿出 MS MARCO 官方测试集的 6,980 道题去测试，这些题目agent没有见过。</p>
+<picture><source media="(max-width: 545px)" srcset="../figures/overview-small.zh.svg" width="392" height="666"><img src="../figures/overview.zh.svg" width="652" height="666" alt="按 MS MARCO 的 MRR@10 排序，四个 agent 得到 0.342 到 0.370，BERT Large 重排为 0.365。换到 BEIR 的 13 个数据集，四个 agent 的平均 nDCG@10 在 0.464 到 0.483 之间，低于 BGE-base 的 0.550。"></picture>
+<p class="caption">左边看第一条标注结果排得有多靠前。右边换到 <a href="https://arxiv.org/abs/2104.08663">BEIR</a> 的 13 个数据集，看前十条整体排得好不好，再对 13 个分数取平均。两列都越高越好，分数只在同一列里比。</p>
+<p>看到这个结果，我最先想问的是，BM25 要是好好调一下，能追上来多少？</p>
+<p>我们真调了。试了 255 组参数，BM25 从 0.182 涨到 0.192。再让它从搜出来的前几篇里挑点词，带回去重搜一遍，这个办法叫 RM3。又试了 80 组，最后是 0.191。四个 agent 里，分数最低的 A 也有 0.342。</p>
+<p>再往图的上半截看。跑了 35.6 小时的 <strong>B 得了 0.365</strong>，超过了我们实测的 <a href="https://huggingface.co/sentence-transformers/msmarco-roberta-base-ance-firstp">ANCE</a> 和 <a href="https://huggingface.co/BAAI/bge-base-en-v1.5">BGE-base</a>。跑了 63.9 小时的 <strong>C 得了 0.370</strong>，比 2019 年 BERT Large 的论文成绩高 0.005。再往上还有 SPLADE-v3 的 0.400，和 基于大模型的RankLLaMA-13B 的 0.452。</p>
+<p class="caption">ANCE 用的是 RoBERTa-base。图中的 <a href="https://arxiv.org/pdf/1901.04085">BERT Base 和 Large</a>、<a href="https://castorini.github.io/pyserini/2cr/msmarco-v1-passage.html">SPLADE-v3</a> 和 <a href="https://arxiv.org/pdf/2310.08319">RankLLaMA-13B</a> 引用公开成绩。BERT 和 RankLLaMA 都做了重排。</p>
+<p>顺着 C 那行往右看。刚刚拿了四组里的第一，换一批文档，立刻变成了四组里的最后一名。</p>
+<p>这次每个程序都可以读新文档、重建索引，但不给新的标注，也不重新训练。13 个数据集上，四个程序的平均分都超过了 BM25 和 ANCE，也都输给了 BGE-base。只有一个数据集，四个程序全赢了 BGE-base。</p>
+<p>我去看了眼那个数据集，叫 Touché。第一名是没调过参数的 BM25。</p>
+<details id="scores"><summary>查看完整成绩，包括 TREC DL 和 13 个 BEIR 数据集</summary><p>九个系统由我们用同一套流程实测。标 † 的四个系统引用公开成绩。粗体表示同一列中最高的实测分数，破折号表示所引来源中没有对应结果。分数保留三位小数，比较时用未舍入的分数。BM25+RM3 也调过参数。</p>
+<p>MS MARCO 用官方开发集。DL19 和 DL20 分别是 TREC Deep Learning 2019、2020 的段落任务。R 代表 Recall，BEIR-13 对 13 个数据集等权平均。</p>
+<h3>主要成绩</h3><div class="table-view" role="region" aria-label="主要成绩" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:left">方法</th>
+<th style="text-align:right">MS MARCO<br>MRR@10</th>
+<th style="text-align:right">MS MARCO<br>nDCG@10</th>
+<th style="text-align:right">MS MARCO<br>R@100</th>
+<th style="text-align:right">MS MARCO<br>R@1000</th>
+<th style="text-align:right">DL19<br>nDCG@10</th>
+<th style="text-align:right">DL19<br>R@1000</th>
+<th style="text-align:right">DL20<br>nDCG@10</th>
+<th style="text-align:right">DL20<br>R@1000</th>
+<th style="text-align:right">BEIR-13<br>nDCG@10</th>
+<th style="text-align:right">BEIR-13<br>R@100</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">Agent A</td>
+<td style="text-align:right">0.342</td>
+<td style="text-align:right">0.404</td>
+<td style="text-align:right">0.860</td>
+<td style="text-align:right">0.967</td>
+<td style="text-align:right">0.673</td>
+<td style="text-align:right"><strong>0.901</strong></td>
+<td style="text-align:right">0.665</td>
+<td style="text-align:right">0.900</td>
+<td style="text-align:right">0.483</td>
+<td style="text-align:right">0.660</td>
+</tr>
+<tr>
+<td style="text-align:left">Agent B</td>
+<td style="text-align:right">0.365</td>
+<td style="text-align:right">0.429</td>
+<td style="text-align:right">0.884</td>
+<td style="text-align:right">0.975</td>
+<td style="text-align:right">0.701</td>
+<td style="text-align:right">0.896</td>
+<td style="text-align:right">0.696</td>
+<td style="text-align:right"><strong>0.921</strong></td>
+<td style="text-align:right">0.482</td>
+<td style="text-align:right">0.669</td>
+</tr>
+<tr>
+<td style="text-align:left">Agent C</td>
+<td style="text-align:right"><strong>0.370</strong></td>
+<td style="text-align:right"><strong>0.431</strong></td>
+<td style="text-align:right">0.873</td>
+<td style="text-align:right">0.969</td>
+<td style="text-align:right">0.687</td>
+<td style="text-align:right">0.874</td>
+<td style="text-align:right">0.659</td>
+<td style="text-align:right">0.896</td>
+<td style="text-align:right">0.464</td>
+<td style="text-align:right">0.633</td>
+</tr>
+<tr>
+<td style="text-align:left">Agent D</td>
+<td style="text-align:right">0.343</td>
+<td style="text-align:right">0.404</td>
+<td style="text-align:right">0.853</td>
+<td style="text-align:right">0.965</td>
+<td style="text-align:right">0.679</td>
+<td style="text-align:right">0.857</td>
+<td style="text-align:right">0.631</td>
+<td style="text-align:right">0.885</td>
+<td style="text-align:right">0.470</td>
+<td style="text-align:right">0.656</td>
+</tr>
+<tr>
+<td style="text-align:left">BM25 默认</td>
+<td style="text-align:right">0.182</td>
+<td style="text-align:right">0.225</td>
+<td style="text-align:right">0.627</td>
+<td style="text-align:right">0.818</td>
+<td style="text-align:right">0.486</td>
+<td style="text-align:right">0.716</td>
+<td style="text-align:right">0.504</td>
+<td style="text-align:right">0.752</td>
+<td style="text-align:right">0.431</td>
+<td style="text-align:right">0.597</td>
+</tr>
+<tr>
+<td style="text-align:left">BM25 调参</td>
+<td style="text-align:right">0.192</td>
+<td style="text-align:right">0.239</td>
+<td style="text-align:right">0.670</td>
+<td style="text-align:right">0.858</td>
+<td style="text-align:right">0.524</td>
+<td style="text-align:right">0.757</td>
+<td style="text-align:right">0.478</td>
+<td style="text-align:right">0.791</td>
+<td style="text-align:right">0.423</td>
+<td style="text-align:right">0.609</td>
+</tr>
+<tr>
+<td style="text-align:left">BM25+RM3</td>
+<td style="text-align:right">0.191</td>
+<td style="text-align:right">0.240</td>
+<td style="text-align:right">0.682</td>
+<td style="text-align:right">0.866</td>
+<td style="text-align:right">0.540</td>
+<td style="text-align:right">0.775</td>
+<td style="text-align:right">0.486</td>
+<td style="text-align:right">0.821</td>
+<td style="text-align:right">0.431</td>
+<td style="text-align:right">0.624</td>
+</tr>
+<tr>
+<td style="text-align:left">ANCE</td>
+<td style="text-align:right">0.330</td>
+<td style="text-align:right">0.388</td>
+<td style="text-align:right">0.852</td>
+<td style="text-align:right">0.958</td>
+<td style="text-align:right">0.644</td>
+<td style="text-align:right">0.754</td>
+<td style="text-align:right">0.644</td>
+<td style="text-align:right">0.781</td>
+<td style="text-align:right">0.413</td>
+<td style="text-align:right">0.574</td>
+</tr>
+<tr>
+<td style="text-align:left">BGE-base</td>
+<td style="text-align:right">0.352</td>
+<td style="text-align:right">0.416</td>
+<td style="text-align:right"><strong>0.886</strong></td>
+<td style="text-align:right"><strong>0.976</strong></td>
+<td style="text-align:right"><strong>0.723</strong></td>
+<td style="text-align:right">0.853</td>
+<td style="text-align:right"><strong>0.702</strong></td>
+<td style="text-align:right">0.853</td>
+<td style="text-align:right"><strong>0.550</strong></td>
+<td style="text-align:right"><strong>0.701</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">BERT Base †</td>
+<td style="text-align:right">0.347</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td style="text-align:left">BERT Large †</td>
+<td style="text-align:right">0.365</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td style="text-align:left">SPLADE-v3 †</td>
+<td style="text-align:right">0.400</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">0.987</td>
+<td style="text-align:right">0.726</td>
+<td style="text-align:right">0.879</td>
+<td style="text-align:right">0.752</td>
+<td style="text-align:right">0.904</td>
+<td style="text-align:right">0.518</td>
+<td style="text-align:right">0.673</td>
+</tr>
+<tr>
+<td style="text-align:left">RankLLaMA-13B †</td>
+<td style="text-align:right">0.452</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">0.994</td>
+<td style="text-align:right">0.760</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">0.779</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">0.565</td>
+<td style="text-align:right">—</td>
+</tr>
+</tbody>
+</table></div>
+<h3>BEIR 各数据集的 nDCG@10</h3><div class="table-view" role="region" aria-label="BEIR 各数据集的 nDCG@10" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:left">方法</th>
+<th style="text-align:right">TREC-COVID</th>
+<th style="text-align:right">NFCorpus</th>
+<th style="text-align:right">NQ</th>
+<th style="text-align:right">HotpotQA</th>
+<th style="text-align:right">FiQA</th>
+<th style="text-align:right">ArguAna</th>
+<th style="text-align:right">Touché-2020</th>
+<th style="text-align:right">Quora</th>
+<th style="text-align:right">DBpedia</th>
+<th style="text-align:right">SciDocs</th>
+<th style="text-align:right">FEVER</th>
+<th style="text-align:right">Climate-FEVER</th>
+<th style="text-align:right">SciFact</th>
+<th style="text-align:right">平均</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">Agent A</td>
+<td style="text-align:right">0.713</td>
+<td style="text-align:right">0.352</td>
+<td style="text-align:right">0.453</td>
+<td style="text-align:right">0.685</td>
+<td style="text-align:right">0.301</td>
+<td style="text-align:right">0.451</td>
+<td style="text-align:right">0.319</td>
+<td style="text-align:right">0.797</td>
+<td style="text-align:right">0.387</td>
+<td style="text-align:right">0.154</td>
+<td style="text-align:right">0.781</td>
+<td style="text-align:right">0.190</td>
+<td style="text-align:right">0.695</td>
+<td style="text-align:right">0.483</td>
+</tr>
+<tr>
+<td style="text-align:left">Agent B</td>
+<td style="text-align:right">0.664</td>
+<td style="text-align:right">0.359</td>
+<td style="text-align:right">0.460</td>
+<td style="text-align:right">0.679</td>
+<td style="text-align:right">0.280</td>
+<td style="text-align:right">0.405</td>
+<td style="text-align:right">0.361</td>
+<td style="text-align:right">0.781</td>
+<td style="text-align:right">0.398</td>
+<td style="text-align:right">0.162</td>
+<td style="text-align:right">0.803</td>
+<td style="text-align:right">0.209</td>
+<td style="text-align:right">0.702</td>
+<td style="text-align:right">0.482</td>
+</tr>
+<tr>
+<td style="text-align:left">Agent C</td>
+<td style="text-align:right">0.652</td>
+<td style="text-align:right">0.357</td>
+<td style="text-align:right">0.464</td>
+<td style="text-align:right">0.675</td>
+<td style="text-align:right">0.284</td>
+<td style="text-align:right">0.309</td>
+<td style="text-align:right">0.308</td>
+<td style="text-align:right">0.793</td>
+<td style="text-align:right">0.393</td>
+<td style="text-align:right">0.155</td>
+<td style="text-align:right">0.788</td>
+<td style="text-align:right">0.153</td>
+<td style="text-align:right">0.698</td>
+<td style="text-align:right">0.464</td>
+</tr>
+<tr>
+<td style="text-align:left">Agent D</td>
+<td style="text-align:right">0.638</td>
+<td style="text-align:right">0.351</td>
+<td style="text-align:right">0.444</td>
+<td style="text-align:right">0.654</td>
+<td style="text-align:right">0.276</td>
+<td style="text-align:right">0.454</td>
+<td style="text-align:right">0.352</td>
+<td style="text-align:right">0.779</td>
+<td style="text-align:right">0.378</td>
+<td style="text-align:right">0.163</td>
+<td style="text-align:right">0.731</td>
+<td style="text-align:right">0.189</td>
+<td style="text-align:right">0.703</td>
+<td style="text-align:right">0.470</td>
+</tr>
+<tr>
+<td style="text-align:left">BM25 默认</td>
+<td style="text-align:right">0.582</td>
+<td style="text-align:right">0.305</td>
+<td style="text-align:right">0.306</td>
+<td style="text-align:right">0.625</td>
+<td style="text-align:right">0.232</td>
+<td style="text-align:right">0.385</td>
+<td style="text-align:right"><strong>0.530</strong></td>
+<td style="text-align:right">0.726</td>
+<td style="text-align:right">0.289</td>
+<td style="text-align:right">0.145</td>
+<td style="text-align:right">0.659</td>
+<td style="text-align:right">0.163</td>
+<td style="text-align:right">0.661</td>
+<td style="text-align:right">0.431</td>
+</tr>
+<tr>
+<td style="text-align:left">BM25 调参</td>
+<td style="text-align:right">0.556</td>
+<td style="text-align:right">0.315</td>
+<td style="text-align:right">0.301</td>
+<td style="text-align:right">0.625</td>
+<td style="text-align:right">0.238</td>
+<td style="text-align:right">0.407</td>
+<td style="text-align:right">0.381</td>
+<td style="text-align:right">0.788</td>
+<td style="text-align:right">0.310</td>
+<td style="text-align:right">0.146</td>
+<td style="text-align:right">0.611</td>
+<td style="text-align:right">0.143</td>
+<td style="text-align:right">0.680</td>
+<td style="text-align:right">0.423</td>
+</tr>
+<tr>
+<td style="text-align:left">BM25+RM3</td>
+<td style="text-align:right">0.586</td>
+<td style="text-align:right">0.330</td>
+<td style="text-align:right">0.308</td>
+<td style="text-align:right">0.614</td>
+<td style="text-align:right">0.239</td>
+<td style="text-align:right">0.436</td>
+<td style="text-align:right">0.414</td>
+<td style="text-align:right">0.780</td>
+<td style="text-align:right">0.314</td>
+<td style="text-align:right">0.148</td>
+<td style="text-align:right">0.603</td>
+<td style="text-align:right">0.152</td>
+<td style="text-align:right">0.682</td>
+<td style="text-align:right">0.431</td>
+</tr>
+<tr>
+<td style="text-align:left">ANCE</td>
+<td style="text-align:right">0.654</td>
+<td style="text-align:right">0.236</td>
+<td style="text-align:right">0.444</td>
+<td style="text-align:right">0.451</td>
+<td style="text-align:right">0.295</td>
+<td style="text-align:right">0.420</td>
+<td style="text-align:right">0.240</td>
+<td style="text-align:right">0.852</td>
+<td style="text-align:right">0.281</td>
+<td style="text-align:right">0.122</td>
+<td style="text-align:right">0.666</td>
+<td style="text-align:right">0.200</td>
+<td style="text-align:right">0.511</td>
+<td style="text-align:right">0.413</td>
+</tr>
+<tr>
+<td style="text-align:left">BGE-base</td>
+<td style="text-align:right"><strong>0.779</strong></td>
+<td style="text-align:right"><strong>0.374</strong></td>
+<td style="text-align:right"><strong>0.541</strong></td>
+<td style="text-align:right"><strong>0.726</strong></td>
+<td style="text-align:right"><strong>0.406</strong></td>
+<td style="text-align:right"><strong>0.641</strong></td>
+<td style="text-align:right">0.257</td>
+<td style="text-align:right"><strong>0.887</strong></td>
+<td style="text-align:right"><strong>0.408</strong></td>
+<td style="text-align:right"><strong>0.217</strong></td>
+<td style="text-align:right"><strong>0.863</strong></td>
+<td style="text-align:right"><strong>0.312</strong></td>
+<td style="text-align:right"><strong>0.740</strong></td>
+<td style="text-align:right"><strong>0.550</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">SPLADE-v3 †</td>
+<td style="text-align:right">0.730</td>
+<td style="text-align:right">0.363</td>
+<td style="text-align:right">0.584</td>
+<td style="text-align:right">0.688</td>
+<td style="text-align:right">0.380</td>
+<td style="text-align:right">0.487</td>
+<td style="text-align:right">0.309</td>
+<td style="text-align:right">0.814</td>
+<td style="text-align:right">0.448</td>
+<td style="text-align:right">0.157</td>
+<td style="text-align:right">0.801</td>
+<td style="text-align:right">0.263</td>
+<td style="text-align:right">0.714</td>
+<td style="text-align:right">0.518</td>
+</tr>
+<tr>
+<td style="text-align:left">RankLLaMA-13B †</td>
+<td style="text-align:right">0.861</td>
+<td style="text-align:right">0.284</td>
+<td style="text-align:right">0.667</td>
+<td style="text-align:right">0.764</td>
+<td style="text-align:right">0.481</td>
+<td style="text-align:right">0.508</td>
+<td style="text-align:right">0.406</td>
+<td style="text-align:right">0.817</td>
+<td style="text-align:right">0.487</td>
+<td style="text-align:right">0.191</td>
+<td style="text-align:right">0.862</td>
+<td style="text-align:right">0.292</td>
+<td style="text-align:right">0.730</td>
+<td style="text-align:right">0.565</td>
+</tr>
+</tbody>
+</table></div>
+<h3>BEIR 各数据集的 Recall@100</h3><div class="table-view" role="region" aria-label="BEIR 各数据集的 Recall@100" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:left">方法</th>
+<th style="text-align:right">TREC-COVID</th>
+<th style="text-align:right">NFCorpus</th>
+<th style="text-align:right">NQ</th>
+<th style="text-align:right">HotpotQA</th>
+<th style="text-align:right">FiQA</th>
+<th style="text-align:right">ArguAna</th>
+<th style="text-align:right">Touché-2020</th>
+<th style="text-align:right">Quora</th>
+<th style="text-align:right">DBpedia</th>
+<th style="text-align:right">SciDocs</th>
+<th style="text-align:right">FEVER</th>
+<th style="text-align:right">Climate-FEVER</th>
+<th style="text-align:right">SciFact</th>
+<th style="text-align:right">平均</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">Agent A</td>
+<td style="text-align:right">0.135</td>
+<td style="text-align:right">0.329</td>
+<td style="text-align:right">0.889</td>
+<td style="text-align:right">0.850</td>
+<td style="text-align:right">0.611</td>
+<td style="text-align:right">0.962</td>
+<td style="text-align:right">0.554</td>
+<td style="text-align:right">0.974</td>
+<td style="text-align:right">0.543</td>
+<td style="text-align:right">0.359</td>
+<td style="text-align:right">0.948</td>
+<td style="text-align:right">0.496</td>
+<td style="text-align:right">0.923</td>
+<td style="text-align:right">0.660</td>
+</tr>
+<tr>
+<td style="text-align:left">Agent B</td>
+<td style="text-align:right">0.135</td>
+<td style="text-align:right"><strong>0.337</strong></td>
+<td style="text-align:right">0.906</td>
+<td style="text-align:right">0.848</td>
+<td style="text-align:right">0.596</td>
+<td style="text-align:right">0.962</td>
+<td style="text-align:right">0.574</td>
+<td style="text-align:right">0.981</td>
+<td style="text-align:right"><strong>0.554</strong></td>
+<td style="text-align:right">0.392</td>
+<td style="text-align:right">0.960</td>
+<td style="text-align:right">0.518</td>
+<td style="text-align:right">0.933</td>
+<td style="text-align:right">0.669</td>
+</tr>
+<tr>
+<td style="text-align:left">Agent C</td>
+<td style="text-align:right">0.122</td>
+<td style="text-align:right">0.310</td>
+<td style="text-align:right">0.881</td>
+<td style="text-align:right">0.832</td>
+<td style="text-align:right">0.579</td>
+<td style="text-align:right">0.758</td>
+<td style="text-align:right">0.560</td>
+<td style="text-align:right">0.979</td>
+<td style="text-align:right">0.524</td>
+<td style="text-align:right">0.365</td>
+<td style="text-align:right">0.952</td>
+<td style="text-align:right">0.451</td>
+<td style="text-align:right">0.917</td>
+<td style="text-align:right">0.633</td>
+</tr>
+<tr>
+<td style="text-align:left">Agent D</td>
+<td style="text-align:right">0.123</td>
+<td style="text-align:right">0.309</td>
+<td style="text-align:right">0.871</td>
+<td style="text-align:right">0.824</td>
+<td style="text-align:right">0.571</td>
+<td style="text-align:right">0.947</td>
+<td style="text-align:right"><strong>0.593</strong></td>
+<td style="text-align:right">0.976</td>
+<td style="text-align:right">0.527</td>
+<td style="text-align:right">0.395</td>
+<td style="text-align:right">0.929</td>
+<td style="text-align:right">0.518</td>
+<td style="text-align:right">0.939</td>
+<td style="text-align:right">0.656</td>
+</tr>
+<tr>
+<td style="text-align:left">BM25 默认</td>
+<td style="text-align:right">0.097</td>
+<td style="text-align:right">0.237</td>
+<td style="text-align:right">0.736</td>
+<td style="text-align:right">0.787</td>
+<td style="text-align:right">0.493</td>
+<td style="text-align:right">0.906</td>
+<td style="text-align:right">0.583</td>
+<td style="text-align:right">0.940</td>
+<td style="text-align:right">0.426</td>
+<td style="text-align:right">0.338</td>
+<td style="text-align:right">0.918</td>
+<td style="text-align:right">0.413</td>
+<td style="text-align:right">0.885</td>
+<td style="text-align:right">0.597</td>
+</tr>
+<tr>
+<td style="text-align:left">BM25 调参</td>
+<td style="text-align:right">0.103</td>
+<td style="text-align:right">0.244</td>
+<td style="text-align:right">0.744</td>
+<td style="text-align:right">0.792</td>
+<td style="text-align:right">0.535</td>
+<td style="text-align:right">0.926</td>
+<td style="text-align:right">0.570</td>
+<td style="text-align:right">0.970</td>
+<td style="text-align:right">0.466</td>
+<td style="text-align:right">0.342</td>
+<td style="text-align:right">0.899</td>
+<td style="text-align:right">0.398</td>
+<td style="text-align:right">0.926</td>
+<td style="text-align:right">0.609</td>
+</tr>
+<tr>
+<td style="text-align:left">BM25+RM3</td>
+<td style="text-align:right">0.109</td>
+<td style="text-align:right">0.303</td>
+<td style="text-align:right">0.759</td>
+<td style="text-align:right">0.788</td>
+<td style="text-align:right">0.545</td>
+<td style="text-align:right">0.950</td>
+<td style="text-align:right">0.586</td>
+<td style="text-align:right">0.971</td>
+<td style="text-align:right">0.472</td>
+<td style="text-align:right">0.354</td>
+<td style="text-align:right">0.903</td>
+<td style="text-align:right">0.440</td>
+<td style="text-align:right">0.930</td>
+<td style="text-align:right">0.624</td>
+</tr>
+<tr>
+<td style="text-align:left">ANCE</td>
+<td style="text-align:right">0.100</td>
+<td style="text-align:right">0.235</td>
+<td style="text-align:right">0.837</td>
+<td style="text-align:right">0.575</td>
+<td style="text-align:right">0.581</td>
+<td style="text-align:right">0.935</td>
+<td style="text-align:right">0.458</td>
+<td style="text-align:right">0.987</td>
+<td style="text-align:right">0.320</td>
+<td style="text-align:right">0.270</td>
+<td style="text-align:right">0.901</td>
+<td style="text-align:right">0.447</td>
+<td style="text-align:right">0.819</td>
+<td style="text-align:right">0.574</td>
+</tr>
+<tr>
+<td style="text-align:left">BGE-base</td>
+<td style="text-align:right"><strong>0.141</strong></td>
+<td style="text-align:right">0.337</td>
+<td style="text-align:right"><strong>0.941</strong></td>
+<td style="text-align:right"><strong>0.873</strong></td>
+<td style="text-align:right"><strong>0.741</strong></td>
+<td style="text-align:right"><strong>0.993</strong></td>
+<td style="text-align:right">0.486</td>
+<td style="text-align:right"><strong>0.997</strong></td>
+<td style="text-align:right">0.530</td>
+<td style="text-align:right"><strong>0.495</strong></td>
+<td style="text-align:right"><strong>0.972</strong></td>
+<td style="text-align:right"><strong>0.637</strong></td>
+<td style="text-align:right"><strong>0.967</strong></td>
+<td style="text-align:right"><strong>0.701</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">SPLADE-v3 †</td>
+<td style="text-align:right">0.141</td>
+<td style="text-align:right">0.298</td>
+<td style="text-align:right">0.944</td>
+<td style="text-align:right">0.822</td>
+<td style="text-align:right">0.667</td>
+<td style="text-align:right">0.982</td>
+<td style="text-align:right">0.513</td>
+<td style="text-align:right">0.986</td>
+<td style="text-align:right">0.570</td>
+<td style="text-align:right">0.367</td>
+<td style="text-align:right">0.955</td>
+<td style="text-align:right">0.574</td>
+<td style="text-align:right">0.936</td>
+<td style="text-align:right">0.673</td>
+</tr>
+</tbody>
+</table></div>
+<p>公开成绩来自 <a href="https://arxiv.org/pdf/1901.04085">BERT 重排论文</a>、Pyserini 的 <a href="https://castorini.github.io/pyserini/2cr/msmarco-v1-passage.html">MS MARCO 和 TREC DL</a>及 <a href="https://castorini.github.io/pyserini/2cr/beir.html">BEIR</a> 页面，以及 <a href="https://arxiv.org/pdf/2310.08319">RankLLaMA 论文</a> 的表 1 和表 2。BERT 重排 BM25 的结果，RankLLaMA-13B 重排 RepLLaMA 的结果。各篇论文的候选和训练流程有差异。</p>
+<p><a href="https://github.com/RZFan525/beating-bert-without-neural-network/raw/main/results/scores.csv">下载实测成绩</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/raw/main/results/published.csv">下载公开成绩</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/tree/main/results/per-query/">逐题结果</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/raw/main/results/paired.csv">配对差值和区间</a></p>
+</details>
+<h2 id="methods">四个 agent 各自想了什么办法？</h2>
+<p>我开了四个独立的environment和 Claude Code 会话。A 和 B 拿到的文件一字不差，从空目录开始写。C 和 D 拿到同一份 BM25，做实验的要求略有不同。每个会话我只发了一句话。</p>
+<blockquote>
+<p>请完整阅读并执行当前目录的 prompt.md，实际运行实验，按约定封存后停止。</p>
+</blockquote>
+<h3 id="agent-a">A 把 BM25 里的 IDF 换掉了</h3>
+<ol>
+<li><strong>用标注重估词权重。</strong> A 比较一个查询词在对应答案里和在全库里出现的概率，用两者的对数几率差替代 IDF。<em>much</em> 和 <em>cost</em> 在全库里差不多一样少见，搜它们时，答案也用这个词的比例却分别是 18% 和 82%，所以 <em>cost</em> 权重更高。</li>
+<li><strong>两路召回。</strong> 用新权重跑 BM25，取前 1 万段，再用统计翻译模型 IBM Model 1 补找最多 2,000 段。后者用 EM 算法从问答里学出词语的对应关系，搜 <em>dog</em> 也能找到只写了 <em>canine</em> 的段落。</li>
+<li><strong>线性排序。</strong> A 把词序、命中位置、相邻词等特征加权求和。它还对词共现矩阵做截断 SVD，用得到的词向量计算问题和段落的相似度。</li>
+<li><strong>按问法重新加权。</strong> 第二层把第一层的分数按特征拆开，连同 BM25 和翻译得分一起重新加权。权重随开头的疑问词、实词个数而变。</li>
+<li><strong>伪相关反馈（PRF）。</strong> 先假定前 20 段都相关，从中挑 30 个词加入原查询，再搜一遍。新找到的段落也交给前面两层排序器打分。</li>
+<li><strong>局部重排。</strong> 两批结果合并排好后，A 固定此时的前十，只给第 11 名及以后的段落按反馈词的匹配程度加分。</li>
+</ol>
+<h3 id="agent-b">B 从问题猜答案，再从答案猜问题</h3>
+<ol>
+<li><strong>查询改写。</strong> B 用编辑距离找拼写变体，再用岭回归从单词和相邻词对预测答案用词。比如搜 <em>altitude</em>，就补上 <em>feet</em>、<em>sea</em>、<em>level</em>。</li>
+<li><strong>加权 BM25 召回。</strong> 根据原词在标注答案中出现的比例给它们分配权重，带上扩展词一起查倒排索引，留下前 6 万段。</li>
+<li><strong>用广义可加模型（GAM）粗排。</strong> 查询词命中了几个、彼此隔多远，各有一条从数据里学出来的打分曲线。把各项分数加起来，留下前 1 万段。</li>
+<li><strong>加入反向预测做精排。</strong> 第二个可加模型用上了前面猜 <em>UPS</em> 的办法，看每段话猜中了哪些查询词。它还参考相似问题的答案和其他候选段落，再用岭回归拟合的残差表修正排序器常犯的错误。</li>
+</ol>
+<h3 id="agent-c">C 用原词和相关词一起搜，再逐词对齐打分</h3>
+<ol>
+<li><strong>统计纠错。</strong> 按编辑距离给罕见词找几个拼写相近的常用词，再看它们有多常见、跟其他查询词一起出现过多少次，决定要不要改。</li>
+<li><strong>联合召回。</strong> C 把原词匹配和 IBM Model 1 的翻译得分加在一起，在全库排一次，普通短查询取前 2 万段。</li>
+<li><strong>词语对齐打分。</strong> C 把查询和段落里对应的词放在一起，查表看这种搭配该加几分、扣几分。搜 <em>week six</em>，写成 <em>week 6</em> 是换个写法，写成 <em>week 7</em> 就很可能答错了。</li>
+<li><strong>按文本重叠补找段落。</strong> C 从前 300 段出发，借助两段话共有的连续 8 个词，找出可能来自同一页的其他段落。把它们也加进来打分，留下前 100 段。</li>
+<li><strong>重排前 100 名。</strong> C 换一组专门为前 100 名学的权重，参考每段话在其他训练查询中入围和被选为答案的次数。对前 40 名里几乎相同的段落，还会单独比较那几处不同的文字，看哪段更切题。</li>
+</ol>
+<h3 id="agent-d">D 先分题型，带着两组新词再搜一遍</h3>
+<ol>
+<li><strong>规则分类。</strong> D 根据疑问词和少量名词把常见问题分成 22 类。问谁、问地点、问价钱，用的打分参数各有不同。</li>
+<li><strong>首轮翻译检索。</strong> 用 IBM Model 1 从训练问答中学出的词和短语查倒排索引，取前 1,000 段。比如搜 <em>temperature</em>，就去找 <em>Fahrenheit</em> 和 <em>degrees Celsius</em>。</li>
+<li><strong>伪相关反馈和近邻检索。</strong> D 从首轮前 20 段里提取一组词，再用余弦相似度找出相近的训练问题，从它们的标注答案里提取另一组词。带上两组词再搜全库，取前 2,000 段。</li>
+<li><strong>合并去重，用可加模型排序。</strong> D 把词语匹配、答案形式等 64 个特征分别代入分段线性函数，再把分数相加。</li>
+<li><strong>重排前 20 名。</strong> D 在训练时专门挑出排进前 20 的候选，另学一组权重。最后用它修正这 20 段的得分，决定谁排第一。</li>
+</ol>
+
+<h2 id="acknowledgments">致谢</h2>
+<p>谢谢 Jiayi Weng。读完他的 <a href="https://trinkle23897.github.io/beating-neural-nets/">Beating Neural Nets with Code</a>，我就想把他在 ImageNet 上做的实验搬到搜索上试试。让几个 agent 各自做实验、选出自己最满意的版本，等代码封存后再统一重训，这些做法都借鉴了他的实验设计。四个 agent 开工前还都拿到了一份 <a href="https://trinkle23897.github.io/learning-beyond-gradients/">Learning Beyond Gradients</a> 的节选。</p>
+<p>看完四份代码，我觉得最有意思的是，A、C、D 不约而同地把检索做成了翻译。<a href="https://doi.org/10.1145/312624.312681">Berger 和 Lafferty</a> 早在 1999 年就提出了这个思路。后来，<a href="https://arxiv.org/abs/2012.08020">Leonid Boytsov</a> 也在 MS MARCO 的<strong>文档检索</strong>榜单上展示过，传统方法能跟神经网络一较高下。我们这次做的是段落检索。</p>
+<p>也谢谢 <a href="https://ir-datasets.com/msmarco-passage.html#msmarco-passage/dev/small">MS MARCO</a>、<a href="https://trec.nist.gov/data/deep.html">TREC Deep Learning</a> 和 <a href="https://arxiv.org/abs/2104.08663">BEIR</a> 背后的研究者和标注员。前面那道 UPS 的题，我和标注员选的答案不一样。可 B 能把「看答案猜问题」这个游戏玩上几十万遍，恰恰是因为有人读了几十万道这样的问题，一道一道挑出了答案。</p>
+<h2 id="citation">引用</h2>
+<p>如果这篇文章或代码对你的研究有帮助，可以用下面的 BibTeX 引用。</p>
+<div class="citation-box"><div class="code-bar">BibTeX<button type="button" id="copy" data-copied="已复制" hidden>复制</button></div><pre><code class="language-bibtex">@misc{fan2026beating,
+  title  = {Beating BERT without Neural Network},
+  author = {Run-Ze Fan},
+  year   = {2026},
+  url    = {https://rzfan525.github.io/beating-bert-without-neural-network/}
+}
+</code></pre></div>
+<h2 id="appendix">附录</h2>
+<h3 id="environment">1. Environment and Prompts</h3>
+<p><a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/experiment/README.zh.md">四组实验环境与配置</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/experiment/kit/prompts/seed.md">A 和 B 的 Prompt</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/experiment/kit/prompts/extended.md">C 的 Prompt</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/experiment/kit/prompts/revised.md">D 的 Prompt</a></p>
+<h3 id="code">2. Code</h3>
+<p><a href="https://github.com/RZFan525/beating-bert-without-neural-network/tree/main/programs/A/program">Agent A 源码</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/tree/main/programs/B/program">Agent B 源码</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/tree/main/programs/C/program">Agent C 源码</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/tree/main/programs/D/program">Agent D 源码</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/README.md">运行说明</a></p>
+<h3 id="verify">3. 在笔记本上核对分数</h3>
+<p><a href="https://github.com/RZFan525/beating-bert-without-neural-network/raw/main/verify.zip">下载核对脚本和逐题数据</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/results/README.zh.md">核对说明</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/results/tables.zh.md">完整实验结果</a></p>
+<h3 id="history">4. 四个 agent 是怎么一步步改进算法的？</h3>
+<p><strong>中文</strong>　<a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/A/iterations.zh.md">Agent A（86 条）</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/B/iterations.zh.md">Agent B（96 条）</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/C/iterations.zh.md">Agent C（225 条）</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/D/iterations.zh.md">Agent D（109 条）</a></p>
+<p><strong>English</strong>　<a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/A/iterations.md">Agent A (86)</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/B/iterations.md">Agent B (96)</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/C/iterations.md">Agent C (225)</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/D/iterations.md">Agent D (109)</a></p>
+
+    </article>
+  </div>
+</main>
+<footer class="wrap">
+  <span>© 2026 Run-Ze Fan <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/LICENSE-CC-BY-4.0">CC BY 4.0</a></span>
+  <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/post.zh.md">查看 Markdown</a>
+  <a href="#top">回到顶部 ↑</a>
+</footer>
+</body>
+</html>
