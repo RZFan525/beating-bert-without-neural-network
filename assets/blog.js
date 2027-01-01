@@ -13,7 +13,13 @@
   const compact = matchMedia("(max-width: 940px)");
   const query = new URLSearchParams(location.search).get("lang");
 
-  if (location.protocol === "file:") language.href += "index.html";
+  // Fetch the matching translation even if the browser cached an older page.
+  // Keep the version out of the URL that readers copy or bookmark.
+  if (location.protocol === "file:") {
+    language.href = new URL("index.html", language.href).href;
+  } else if (location.search && location.search === new URL(language.href).search) {
+    history.replaceState(history.state, "", location.pathname + location.hash);
+  }
   const other = root.dataset.article === "en" ? "zh" : "en";
   if (query === other || location.hash === "#" + other) {
     location.replace(language.href);
