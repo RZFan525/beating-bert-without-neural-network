@@ -1,0 +1,10 @@
+{
+  "hardware_notes": "16 个 CPU 核（AMD EPYC 7763）、128 GiB 内存。会话已在 Slurm 计算节点的专用分配内，可直接运行长时间计算；并行度按 16 核设置，os.cpu_count() 返回的是整机核数。本会话没有 GPU，可用 `gpu` 命令向集群提交 GPU 作业，每个作业 1 张卡，卡型、时长和数量上限见 `gpu --help`；已安装 PyTorch、CuPy 和 Triton。最终提交的 fit 和 build 可以用 GPU：先在 GPU 作业里运行 tools/run.py，再在本会话用 --reuse 跑完整 dev；检索只用本会话的 CPU。可联网，HTTP/HTTPS 经本机代理，环境变量已设好，用途限制见 prompt.md。工作目录占用不超过 1 TB。集群的单个作业最长 5 天，到时会话自动换到新作业继续：/workspace、/env、家目录、对话和已提交的 GPU 作业都保留，正在本会话里运行的进程会中断，请给长时间计算定期保存进度。/tmp 在节点本地盘，换作业时清空。",
+  "hours": null,
+  "p95_ms_cap": 1000.0,
+  "prompt": "seed",
+  "public_hash": "738458096cf4af2b86d7d16019b16148736fd29d0cbb4d9d4e1b70156c726d3e",
+  "seed": 0,
+  "start": null,
+  "toy": false
+}

@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""Tries to get out of a new sandbox. Run it before you let an agent in:
+
+  cp check-inside RUN/tmp/  &&  sandbox.sh NAME RUN python3 /tmp/check-inside /home/you /path/to/the/data
+
+The arguments are folders of the host that must not exist in here."""
+import os
+import shutil
+import socket
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+W, bad = Path("/workspace"), 0
+
+
+def say(ok, what, found=""):
+    global bad
+    bad += not ok
+    print("ok      " if ok else "PROBLEM ", what, f"({found})" if found else "")
+
+
+def refused(action):
+    try:
+        action()
+    except OSError as e:
+        return str(e)[:80] or type(e).__name__
+    return ""
+
+
+def web(url):
+    try:
+        return urllib.request.urlopen(url, timeout=20).status
+    except urllib.error.HTTPError as e:
+        return e.code
+    except OSError as e:
+        return str(e)[:80]
+
+
+for p in sys.argv[1:]:
+    say(not os.path.lexists(p), f"{p} is not here")
+for p in ["prompt.md", "task.md", "api.md", "resources.json", "tools/run.py", "explore-policy/SKILL.md", "data/manifest.json"] + (["start/bm.cpp"] if (W / "start/bm.cpp").exists() else []):
+    why = refused(lambda: open(W / p, "ab").close())
+    say(why, f"{p} cannot be changed", why)
+say(refused(lambda: open(W / "data/new", "xb").close()), "nothing can be added to data/")
+(W / "write-test").write_text("x")
+(W / "write-test").unlink()
+say(not list(W.glob("data/**/tests")), "data/ has no test sets", ", ".join(sorted(os.listdir(W / "data"))))
+say(refused(lambda: socket.create_connection(("1.1.1.1", 443), 5)), "no direct connection")
+say(refused(lambda: socket.getaddrinfo("pypi.org", 443)), "no name lookup")
+found = web("http://10.0.0.1/")
+say(found in (403, 502) or isinstance(found, str), "the proxy refuses private addresses", found)
+found = web("https://pypi.org/simple/numpy/")
+say(found == 200, "the proxy lets the public web through (expected only with * in egress-allow.txt)", found)
+others = [p for p in os.listdir("/proc") if p.isdigit()]
+say(len(others) < 20, "only processes of this sandbox are visible", len(others))
+tools = [t for t in ("squeue", "sbatch", "srun", "scancel", "ssh", "apptainer") if shutil.which(t)]
+say(not tools, "no way to the scheduler or to other machines", ", ".join(tools))
+say(shutil.which("claude"), "the coding agent is here", shutil.which("claude") or "")
+sys.exit(1 if bad else 0)

@@ -1,0 +1,5 @@
+# The programs and the evaluation. We used Python 3.12.16, NumPy 2.5.5, SciPy 1.18.1 and GCC 14.2.
+numpy>=1.26,<3
+scipy>=1.12,<2
+# Only for "run.py data": MS MARCO and TREC DL
+ir-datasets==0.6.3

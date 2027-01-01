@@ -1,0 +1,2 @@
+# Host, Python 3.11 or 3.12. The offline runner needs no pip packages.
+ir-datasets==0.6.3

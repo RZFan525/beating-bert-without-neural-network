@@ -1,0 +1,1 @@
+{"name": "ANCE (passage, FirstP, RoBERTa-base)", "weights": "ance", "source": "https://huggingface.co/sentence-transformers/msmarco-roberta-base-ance-firstp", "revision": "ff271583209552b908399e7059ac79a2d88dccc3", "head": true, "normalize": false, "query_prefix": "", "max_length": 512, "lower_case": true}

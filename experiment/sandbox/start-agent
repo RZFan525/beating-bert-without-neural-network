@@ -1,0 +1,9 @@
+#!/bin/bash
+# Opens the coding agent in this session, with the same model and effort in every session.
+#   start-agent            new conversation. The first message was: Read and follow the entire prompt.md in this directory.
+#                          Run the experiments, seal the submission as agreed, then stop.
+#   start-agent continue   goes on with the last conversation in a new cluster job
+if [ "${1:-}" = continue ]; then
+  set -- --continue "The session has moved to a new cluster job. /workspace and the conversation are still here. Programs that were running in this session were interrupted, and /tmp is empty. Please go on."
+else set --; fi
+exec claude --model "$AGENT_MODEL" --effort "$AGENT_EFFORT" --dangerously-skip-permissions "$@"

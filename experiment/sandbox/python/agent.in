@@ -1,0 +1,27 @@
+# Kit requirements-agent.txt
+numpy>=1.26,<3
+scipy>=1.12,<2
+# General numerical, statistics, compilation and IO tools named in the setup request
+pandas
+scikit-learn
+numba
+Cython
+pybind11
+matplotlib
+tqdm
+psutil
+joblib
+threadpoolctl
+pyarrow
+h5py
+orjson
+zstandard
+# Needed to build local extension modules without network access
+pip
+setuptools
+wheel
+# Tensor and GPU libraries named in the setup request, for the GPU jobs of a session (CUDA 13.2, one set of CUDA libraries)
+torch==2.16.0
+triton
+cupy-cuda13x==14.3.0
+cuda-toolkit[curand]

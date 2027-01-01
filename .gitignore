@@ -1,0 +1,21 @@
+work/
+__pycache__/
+*.pyc
+/baselines/weights/
+/baselines/site/
+# Local experiments and account files
+.env
+.env.*
+.venv/
+.claude/
+.claude.json
+/sessions/
+/environments/
+/logs/
+/datasets/
+/workspaces/
+*.out
+*.log
+*.sif
+*.jsonl.gz
+**/notes/

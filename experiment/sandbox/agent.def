@@ -1,0 +1,29 @@
+Bootstrap: docker
+From: python:3.12-slim-trixie
+
+%labels
+    purpose general C++17 / Python 3.12 build image, no retrieval software
+
+%environment
+    export LANG=C.UTF-8
+    export LC_ALL=C.UTF-8
+
+%post
+    set -eu
+    export DEBIAN_FRONTEND=noninteractive
+    # Rootless build: apt must not switch to its own sandbox user.
+    echo 'APT::Sandbox::User "root";' > /etc/apt/apt.conf.d/99rootless
+    apt-get update
+    apt-get install -y --no-install-recommends \
+        build-essential g++ make cmake ninja-build pkg-config gdb \
+        libtbb-dev libopenblas-dev libeigen3-dev zlib1g-dev libzstd-dev \
+        git ripgrep jq less vim-tiny nano procps psmisc time file bc \
+        curl ca-certificates socat xz-utils unzip bzip2 patch
+    apt-get clean
+    rm -rf /var/lib/apt/lists/*
+    # Mount points used by the launcher.
+    mkdir -p /workspace /env /home/agent /run/egress /opt/agent-cli /etc/claude-code
+    touch /etc/claude-code/CLAUDE.md /etc/claude-code/managed-settings.json
+    dpkg-query -W -f '${Package}\t${Version}\n' | sort > /image-packages.tsv
+    g++ --version | head -1
+    python3 --version

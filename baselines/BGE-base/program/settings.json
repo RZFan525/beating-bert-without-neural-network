@@ -1,0 +1,2 @@
+{"name": "BGE-base-en-v1.5", "weights": "bge-base", "source": "https://huggingface.co/BAAI/bge-base-en-v1.5", "revision": "a5beb1e3e68b9ab74eb54cfd186867f64f240e1a",
+ "head": false, "normalize": true, "query_prefix": "Represent this sentence for searching relevant passages: ", "max_length": 512}

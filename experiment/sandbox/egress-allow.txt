@@ -1,0 +1,4 @@
+# Hosts a session may reach over HTTP and HTTPS (ports 80 and 443). Every connection is logged by host name.
+# "*" means every public host. Private addresses are refused in any case, see egress_proxy.py. We used "*" and checked the
+# logs afterwards. Listing only your agent's API here is stricter: then "no outside material" is enforced and not only asked.
+*

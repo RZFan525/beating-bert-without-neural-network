@@ -1,0 +1,5 @@
+#!/bin/bash
+# First process inside the sandbox: connects 127.0.0.1:3128 to the proxy's socket, then runs the requested command.
+socat TCP-LISTEN:3128,bind=127.0.0.1,fork,reuseaddr UNIX-CONNECT:/run/egress/proxy.sock >/dev/null 2>&1 &
+for v in $(compgen -e | grep -E '^(APPTAINER|SINGULARITY)') PROMPT_COMMAND LD_LIBRARY_PATH; do unset "$v"; done
+cd /workspace && exec "$@"

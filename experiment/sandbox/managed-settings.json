@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "deny": ["AskUserQuestion", "WebSearch", "Agent", "Workflow", "RemoteTrigger", "SendMessage", "ListAgents", "mcp__*"]
+  },
+  "autoMemoryEnabled": false,
+  "disableClaudeAiConnectors": true,
+  "syncClaudeAiSkills": false,
+  "enableArtifact": false
+}

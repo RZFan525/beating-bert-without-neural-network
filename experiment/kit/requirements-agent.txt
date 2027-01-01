@@ -1,0 +1,4 @@
+# Optional numerical stack for exploring policies (Python 3.11/3.12).
+# The reference BM25 and evaluator require only Python and C++17.
+numpy>=1.26,<3
+scipy>=1.12,<2
