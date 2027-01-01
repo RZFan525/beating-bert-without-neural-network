@@ -12,6 +12,7 @@ from overview import build_overviews
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 OUT = ROOT / "docs"
+CARD = OUT / "figures/race-card.png"
 REPO = "https://github.com/RZFan525/beating-bert-without-neural-network"
 URL = "https://rzfan525.github.io/beating-bert-without-neural-network/"
 HEADLINE = "Beating BERT"
@@ -61,8 +62,9 @@ def render(zh, output, revision):
         body = body.replace(f'id="{key}">{heading}</h{level}>',
                             f'id="{key}">{heading}{permalink}</h{level}>', 1)
     body = re.sub(r'<p><em>(.+?)</em></p>', r'<p class="caption">\1</p>', body)
+    sketch_alt = escape(t("A program races BERT to the finish line.", "检索程序和 BERT 一起冲向终点。"))
     sketch = (f'<img class="sketch" src="{assets}figures/race.svg" width="680" height="278" '
-              f'alt="{t("A program races BERT to the finish line.", "检索程序和 BERT 一起冲向终点。")}">')
+              f'alt="{sketch_alt}">')
     body = body.replace('<pre><code class="language-bibtex">',
                         '<div class="citation-box"><div class="code-bar">BibTeX'
                         f'<button type="button" id="copy" data-copied="{t("Copied", "已复制")}" hidden>'
@@ -88,6 +90,7 @@ def render(zh, output, revision):
                     else len(before_appendix.split()) / 220)
     page = LAYOUT.substitute(
         lang=lang, repo=REPO, canonical=URL + ("zh/" if zh else ""), home=URL,
+        card_image=URL + CARD.relative_to(OUT).as_posix(), card_alt=sketch_alt,
         assets=assets, revision=revision, title=escape(TITLE), description=escape(description),
         headline=escape(HEADLINE), continuation=escape(CONTINUATION),
         skip=t("Skip to article", "跳到正文"), owner="Run-Ze Fan", active=t("en", "zh"),
@@ -116,7 +119,7 @@ def render(zh, output, revision):
 if __name__ == "__main__":
     build_overviews()
     # Give both language links the same cache key whenever either page changes.
-    inputs = [Path(__file__), HERE / "layout.html", ROOT / "post.md", ROOT / "post.zh.md",
+    inputs = [Path(__file__), HERE / "layout.html", CARD, ROOT / "post.md", ROOT / "post.zh.md",
               ROOT / "results/tables.md", ROOT / "results/tables.zh.md",
               OUT / "assets/blog.css", OUT / "assets/blog.js", OUT / "assets/mark.svg",
               *sorted((OUT / "figures").glob("overview*.svg"))]

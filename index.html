@@ -11,6 +11,16 @@
   <meta property="og:title" content="Beating BERT without Neural Network">
   <meta property="og:description" content="Four coding agents built search engines for 8.84 million passages without neural networks. The best scored 0.370 MRR@10 on MS MARCO. Here’s how they did it.">
   <meta property="og:url" content="https://rzfan525.github.io/beating-bert-without-neural-network/">
+  <meta property="og:image" content="https://rzfan525.github.io/beating-bert-without-neural-network/figures/race-card.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1500">
+  <meta property="og:image:height" content="750">
+  <meta property="og:image:alt" content="A program races BERT to the finish line.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Beating BERT without Neural Network">
+  <meta name="twitter:description" content="Four coding agents built search engines for 8.84 million passages without neural networks. The best scored 0.370 MRR@10 on MS MARCO. Here’s how they did it.">
+  <meta name="twitter:image" content="https://rzfan525.github.io/beating-bert-without-neural-network/figures/race-card.png">
+  <meta name="twitter:image:alt" content="A program races BERT to the finish line.">
   <meta name="citation_title" content="Beating BERT without Neural Network">
   <meta name="citation_author" content="Fan, Run-Ze">
   <meta name="citation_publication_date" content="2027-01-01">
@@ -19,10 +29,10 @@
   <link rel="alternate" hreflang="en" href="https://rzfan525.github.io/beating-bert-without-neural-network/">
   <link rel="alternate" hreflang="zh-CN" href="https://rzfan525.github.io/beating-bert-without-neural-network/zh/">
   <link rel="alternate" hreflang="x-default" href="https://rzfan525.github.io/beating-bert-without-neural-network/">
-  <link rel="icon" href="./docs/assets/mark.svg?v=5bdad7ac7e" type="image/svg+xml">
+  <link rel="icon" href="./docs/assets/mark.svg?v=d6177d52fd" type="image/svg+xml">
   <script>try{const t=localStorage.getItem('bert-theme');document.documentElement.dataset.theme=t==='light'||t==='dark'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
-  <link rel="stylesheet" href="./docs/assets/blog.css?v=5bdad7ac7e">
-  <script defer src="./docs/assets/blog.js?v=5bdad7ac7e"></script>
+  <link rel="stylesheet" href="./docs/assets/blog.css?v=d6177d52fd">
+  <script defer src="./docs/assets/blog.js?v=d6177d52fd"></script>
 </head>
 <body id="top">
 <a class="skip" href="#article">Skip to article</a>
@@ -50,7 +60,7 @@
     </nav>
     <nav class="languages" aria-label="Language">
       <span lang="en" aria-current="page">EN</span>
-      <a href="./zh/?v=5bdad7ac7e" target="_self" lang="zh-CN" hreflang="zh-CN">中文</a>
+      <a href="./zh/?v=d6177d52fd" target="_self" lang="zh-CN" hreflang="zh-CN">中文</a>
     </nav>
   </div>
   <div class="progress" aria-hidden="true"></div>
@@ -146,7 +156,7 @@
 <p>A small disappointment first. Out of a possible one point, that UPS result earned us <strong>1/8 of a point</strong>.</p>
 <p>MS MARCO’s scorer works its way down the list until it finds the first passage labeled relevant. First place earns 1 point, second earns 1/2, eighth earns 1/8. Miss the top ten and you get zero. Average those scores over all the queries and you have MRR@10.</p>
 <p>Once the agents had finished experimenting on their training and development splits, I froze all four programs and retrained each one on the full set of 502,939 training queries. Then I tested them on the 6,980 queries in MS MARCO’s official development set, which I’d kept from the agents throughout the experiment.</p>
-<picture><source media="(max-width: 545px)" srcset="./docs/figures/overview-small.svg?v=5bdad7ac7e" width="392" height="666"><img src="./docs/figures/overview.svg?v=5bdad7ac7e" width="652" height="666" alt="On MS MARCO, C scored 0.370 MRR@10, BERT Large scored 0.369 and BERT Base scored 0.349 in our runs. Their mean Recall@100 on BEIR-13 was 0.633, 0.654 and 0.652, respectively. B led the four agents with 0.669."></picture>
+<picture><source media="(max-width: 545px)" srcset="./docs/figures/overview-small.svg?v=d6177d52fd" width="392" height="666"><img src="./docs/figures/overview.svg?v=d6177d52fd" width="652" height="666" alt="On MS MARCO, C scored 0.370 MRR@10, BERT Large scored 0.369 and BERT Base scored 0.349 in our runs. Their mean Recall@100 on BEIR-13 was 0.633, 0.654 and 0.652, respectively. B led the four agents with 0.669."></picture>
 <p class="caption">The left column tells you how high the first relevant result ranked. The right column shows Recall@100. If a query has ten relevant documents and seven make the top 100, that query scores 0.7. We average over the queries in each dataset, then give each of the 13 <a href="https://arxiv.org/abs/2104.08663" target="_blank" rel="noopener noreferrer">BEIR</a> datasets equal weight. Higher is better in both columns. Compare scores within each column.</p>
 <p>The first thing I wanted to know when I saw this chart was how much of the gap we could close just by tuning BM25.</p>
 <p>So we tried it. After 255 parameter settings, BM25 went from 0.182 to 0.192. Then we let it pick a few words from the top results and run the search again, a technique called RM3. Another 80 settings got us to 0.191. Even A, the lowest-scoring agent, got 0.342.</p>

@@ -16,6 +16,8 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Check [the homepage](http://127.0.0.1:8000/) and [the Chinese page](http://127.0.0.1:8000/zh/). The template is in [layout.html](layout.html). The stylesheet, icons and behavior live under [docs/assets](../docs/assets/).
 
+Both articles display [race.svg](../docs/figures/race.svg). X and other link previews use [race-card.png](../docs/figures/race-card.png). If you change the drawing, export it at 1360 × 556 pixels, centered on a white 1500 × 750 canvas, and save the PNG before rebuilding.
+
 The site serves [DM Sans](https://fonts.google.com/specimen/DM+Sans) and [Newsreader](https://fonts.google.com/specimen/Newsreader) locally. Both fonts and their licenses live in [docs/assets/fonts](../docs/assets/fonts/). The repository link uses the [GitHub mark from Simple Icons](https://cdn.simpleicons.org/github).
 
 ## Publishing
