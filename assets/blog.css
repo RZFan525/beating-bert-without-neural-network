@@ -79,7 +79,11 @@ h1 { font-size: 1.815rem; letter-spacing: -.031em; text-wrap: balance }
 .contents .other, .contents .jump { color: var(--link); font-size: .9rem }
 .contents .other { display: none }
 @media (min-width: 42rem) {
-  body { width: min(var(--measure), 100% - 2 * var(--gutter) - var(--rail)) }
+  body {
+    --inset: max(var(--gutter), min((100vw - var(--measure)) / 2, 100vw - var(--measure) - var(--gutter) - var(--rail)));
+    width: min(var(--measure), 100% - 2 * var(--gutter) - var(--rail));
+    margin-left: var(--inset);
+  }
   main { display: grid; grid-template-columns: 100% var(--rail); grid-template-rows: auto 1fr; align-items: start }
   .heading, article { grid-column: 1; min-width: 0 }
   .contents { position: sticky; top: 1.5rem; grid-area: 1 / 2 / 3 / 3; display: flex; flex-direction: column;
@@ -132,7 +136,7 @@ td { background: var(--paper) }
 tbody tr:hover td { background: var(--soft) }
 table strong, tbody tr:nth-child(-n+4) td:first-child { color: var(--link); font-weight: 600 }
 @media (min-width: 42rem) {
-  .table-view { width: min(79rem, 100vw - 4rem); left: 50%; transform: translateX(-50%) }
+  .table-view { width: min(79rem, 100vw - 4rem); left: calc(50vw - var(--inset)); transform: translateX(-50%) }
 }
 .citation-box { margin: 1.25em 0 2em; background: var(--soft); border-radius: .4rem; font-size: .9rem }
 .code-bar { display: flex; align-items: center; justify-content: space-between; padding: .7rem 1rem; color: var(--note); border-bottom: 1px solid var(--rule) }
