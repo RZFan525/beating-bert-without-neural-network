@@ -19,49 +19,55 @@
   <link rel="alternate" hreflang="en" href="https://rzfan525.github.io/beating-bert-without-neural-network/">
   <link rel="alternate" hreflang="zh-CN" href="https://rzfan525.github.io/beating-bert-without-neural-network/zh/">
   <link rel="alternate" hreflang="x-default" href="https://rzfan525.github.io/beating-bert-without-neural-network/">
-  <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
-  <script>try{const t=localStorage.getItem('bert-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
-  <link rel="stylesheet" href="./assets/blog.css?v=845cd8bf2d">
-  <script defer src="./assets/blog.js?v=845cd8bf2d"></script>
+  <link rel="icon" href="./assets/mark.svg?v=c7c3261bce" type="image/svg+xml">
+  <script>try{const t=localStorage.getItem('bert-theme');document.documentElement.dataset.theme=t==='light'||t==='dark'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
+  <link rel="stylesheet" href="./assets/blog.css?v=c7c3261bce">
+  <script defer src="./assets/blog.js?v=c7c3261bce"></script>
 </head>
 <body id="top">
 <a class="skip" href="#article">Skip to article</a>
-<header class="mast">
-  <a class="brand" href="https://rzfan525.github.io/">Run-Ze Fan's blog</a>
-  <nav class="icons" aria-label="Blog navigation">
-    <a href="https://github.com/RZFan525/beating-bert-without-neural-network" aria-label="Code and experiments on GitHub" title="Code and experiments on GitHub">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="4" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 12.5h4"/></svg>
+<header class="toolbar">
+  <div class="frame">
+    <a class="byline" href="https://rzfan525.github.io/">
+      <svg viewBox="0 0 32 26" width="32" height="26" aria-hidden="true">
+        <path d="M0 24 9 2h5L5 24zM9 24l9-22h5l-9 22z"/>
+        <path fill="var(--accent)" d="M18 24 27 2h5l-9 22z"/>
+      </svg>Run-Ze Fan
     </a>
-    <a href="#citation" aria-label="Cite this post" title="Cite this post">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8H4a1 1 0 0 0-1 1v7.3L12.5 21a1.6 1.6 0 0 0 2.1 0l6.3-6.5a1.7 1.7 0 0 0 0-2.2Z"/><circle cx="7.7" cy="8.2" r="1.15"/></svg>
-    </a>
-    <a href="https://rzfan525.github.io/" aria-label="About Run-Ze Fan" title="About Run-Ze Fan">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.6-7.5 14.4-7.5 15 0"/></svg>
-    </a>
-    <button type="button" id="find" aria-label="Search this post" title="Search this post (/)" hidden>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.3"/><path d="m16 16 5 5"/></svg>
-    </button>
-    <button type="button" id="theme" aria-label="Toggle light and dark modes" title="Toggle light and dark modes" hidden>
-      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14a9 9 0 0 1-10.9-11A9 9 0 1 0 20.8 14Z"/></svg>
-      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>
-    </button>
-  </nav>
+    <nav class="tools" aria-label="Blog navigation">
+      <a class="repo" href="https://github.com/RZFan525/beating-bert-without-neural-network" aria-label="Code and experiments on GitHub" title="Code and experiments on GitHub">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+      </a>
+      <a class="cite" href="#citation" aria-label="Cite this post" title="Cite this post">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17.7c0-7.4 2.9-11.1 8.5-12.8l.8 2.5C8.5 8.5 7 10 6.6 12H10v7H2zm11 0c0-7.4 2.9-11.1 8.5-12.8l.8 2.5C19.5 8.5 18 10 17.6 12H21v7h-8z"/></svg>
+      </a>
+      <a class="home" href="https://rzfan525.github.io/" aria-label="Personal homepage" title="Personal homepage">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.3 12 3l9 7.3v9.2a1.5 1.5 0 0 1-1.5 1.5H15v-7H9v7H4.5A1.5 1.5 0 0 1 3 19.5z"/></svg>
+      </a>
+      <button type="button" id="theme" aria-label="Toggle light and dark modes" title="Toggle light and dark modes" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z"/></svg>
+      </button>
+    </nav>
+    <nav class="languages" aria-label="Language">
+      <span lang="en" aria-current="page">EN</span>
+      <a href="./zh/" lang="zh-CN" hreflang="zh-CN">中文</a>
+    </nav>
+  </div>
+  <div class="progress" aria-hidden="true"></div>
 </header>
-<main>
-  <header class="heading">
-    <h1>Beating BERT without Neural Network</h1>
-    <a class="language" href="./zh/" lang="zh-CN" hreflang="zh-CN">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5.5h13M8.5 2.5v3m3.5.5c-1 5.4-4 8.3-9 11.6M5.3 8.5c1.3 3 3.6 5.1 6.4 6.8M13 21l4.5-11 4.5 11m-7.5-3.5h6"/></svg>中文
-    </a>
-    <div class="meta"><time datetime="2026-12-31">2026.12.31</time><a href="#search">IR</a><span>14 min read</span></div>
-  </header>
-  <nav class="contents" aria-label="Contents">
-    <div class="contents-head">
-      <h2>Contents</h2>
-      <a class="jump" href="#article">Skip to text ↓</a>
-      <a class="other" href="./zh/" hreflang="zh-CN" lang="zh-CN">中文</a>
+<main class="frame">
+  <header class="cover">
+    <div class="headline">
+      <div class="meta"><span class="topic">AI</span><time datetime="2026-12-31">Dec 31, 2026</time><span>14 min read</span></div>
+      <h1 lang="en">Beating BERT <span>without Neural Network</span></h1>
     </div>
-    <ol><li class="level-2"><a href="#search">Heuristic Learning for Search</a></li>
+    <img class="sketch" src="./figures/race.svg" width="680" height="278" alt="A program races BERT to the finish line.">
+  </header>
+  <div class="reading">
+    <nav class="contents" aria-label="Contents">
+      <details open>
+        <summary>Contents<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary>
+        <ol><li class="level-2"><a href="#search">Heuristic Learning for Search</a></li>
 <li class="level-2"><a href="#results">How far did the agents get?</a></li>
 <li class="level-2"><a href="#methods">What did each agent come up with?</a></li>
 <li class="level-3"><a href="#agent-a">A replaced the IDF in BM25</a></li>
@@ -75,10 +81,10 @@
 <li class="level-3"><a href="#code">2. Code</a></li>
 <li class="level-3"><a href="#verify">3. Verify the scores on a laptop</a></li>
 <li class="level-3"><a href="#history">4. How did each agent improve its algorithm, one experiment at a time?</a></li></ol>
-  </nav>
-  <article id="article" tabindex="-1">
+      </details>
+    </nav>
+    <article id="article" tabindex="-1">
 <p>Jiayi Weng’s blog post <a href="https://trinkle23897.github.io/beating-neural-nets/">Beating Neural Nets with Code</a> kicked off a wave of interest in Heuristic Learning. Most of the excitement seemed to be in computer vision and robotics. I work in NLP, so I had a question. Could a frontier model write a program that beats BERT, the reigning champ of the pre-LLM era, without using neural networks or gradient descent?</p>
-<img class="sketch" src="./figures/race.svg" width="680" height="278" alt="A program races BERT to the finish line.">
 <p>The first thing that came to mind was BM25. If one simple formula could dominate information retrieval for that many years, search seemed like a pretty good place to look for a heuristic that could beat BERT.</p>
 <p>Sure enough, 35 hours into a run of Claude Code with Opus 5.6, I had a program that beat BERT.</p>
 <p>I let four agents explore independently, each in its own environment. On <a href="https://ir-datasets.com/msmarco-passage.html#msmarco-passage/dev/small">MS MARCO passage retrieval</a>, the best run scored <strong>0.370</strong> on MRR@10. <a href="https://arxiv.org/pdf/1901.04085">The 2019 paper reported 0.365 for BERT Large</a>. Back then, BERT got to rerank 1,000 passages that BM25 had picked out for it. Our programs had to find those passages themselves, out of 8.84 million.</p>
@@ -807,17 +813,14 @@
 <p><strong>English</strong>　<a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/A/iterations.md">Agent A (86)</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/B/iterations.md">Agent B (96)</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/C/iterations.md">Agent C (225)</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/D/iterations.md">Agent D (109)</a></p>
 <p><strong>中文</strong>　<a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/A/iterations.zh.md">Agent A（86 条）</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/B/iterations.zh.md">Agent B（96 条）</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/C/iterations.zh.md">Agent C（225 条）</a> · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/programs/D/iterations.zh.md">Agent D（109 条）</a></p>
 
-  </article>
+    </article>
+  </div>
 </main>
-<footer>
+<footer class="frame">
   <span>© 2026 Run-Ze Fan · <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/LICENSE-CC-BY-4.0">CC BY 4.0</a></span>
   <a href="https://github.com/RZFan525/beating-bert-without-neural-network/blob/main/post.md">Markdown</a>
   <a href="#top">Back to top ↑</a>
 </footer>
-<dialog id="finder" aria-label="Search this post">
-  <form method="dialog"><input type="search" aria-label="Search this post" placeholder="Search this post" autocomplete="off"><button aria-label="Close" title="Close">×</button></form>
-  <div class="matches" data-none="No matches"></div>
-</dialog>
 <dialog id="viewer" aria-label="Enlarge illustration"><button aria-label="Close">×</button><img alt=""></dialog>
 </body>
 </html>

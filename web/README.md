@@ -14,6 +14,8 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Check [the homepage](http://127.0.0.1:8000/) and [the Chinese page](http://127.0.0.1:8000/zh/). The template is in [layout.html](layout.html). The stylesheet, icons and behavior live under [docs/assets](../docs/assets/).
 
+The site serves [DM Sans](https://fonts.google.com/specimen/DM+Sans) and [Newsreader](https://fonts.google.com/specimen/Newsreader) locally. Both fonts and their licenses live in [docs/assets/fonts](../docs/assets/fonts/). The repository link uses the [GitHub mark from Simple Icons](https://cdn.simpleicons.org/github).
+
 ## Publishing
 
 Commit the Markdown, templates, root pages and the generated `docs/` output together. Push the main branch, then publish the standalone site to the `gh-pages` branch from the same commit.

@@ -12,7 +12,9 @@ ROOT = HERE.parent
 OUT = ROOT / "docs"
 REPO = "https://github.com/RZFan525/beating-bert-without-neural-network"
 URL = "https://rzfan525.github.io/beating-bert-without-neural-network/"
-TITLE = "Beating BERT without Neural Network"
+HEADLINE = "Beating BERT"
+CONTINUATION = "without Neural Network"
+TITLE = f"{HEADLINE} {CONTINUATION}"
 MD = MarkdownIt("commonmark", {"html": False}).enable("table")
 LAYOUT = Template((HERE / "layout.html").read_text(encoding="utf8"))
 SECTIONS = ("search", "results", "methods", "acknowledgments", "citation", "appendix")
@@ -58,7 +60,6 @@ def render(zh, output, revision):
     body = re.sub(r'<p><em>(.+?)</em></p>', r'<p class="caption">\1</p>', body)
     sketch = (f'<img class="sketch" src="{assets}figures/race.svg" width="680" height="278" '
               f'alt="{t("A program races BERT to the finish line.", "检索程序和 BERT 一起冲向终点。")}">')
-    body = body.replace("</p>", "</p>\n" + sketch, 1)
     body = body.replace('<pre><code class="language-bibtex">',
                         '<div class="citation-box"><div class="code-bar">BibTeX'
                         f'<button type="button" id="copy" data-copied="{t("Copied", "已复制")}" hidden>'
@@ -85,14 +86,16 @@ def render(zh, output, revision):
     page = LAYOUT.substitute(
         lang=lang, repo=REPO, canonical=URL + ("zh/" if zh else ""), home=URL,
         assets=assets, revision=revision, title=escape(TITLE), description=escape(description),
+        headline=escape(HEADLINE), continuation=escape(CONTINUATION),
         skip=t("Skip to article", "跳到正文"), owner="Run-Ze Fan", active=t("en", "zh"),
-        alternate=t("./zh/", "../"), other_lang=t("zh-CN", "en"), language=t("中文", "English"),
+        alternate=t("./zh/", "../"), other_lang=t("zh-CN", "en"), language=t("中文", "EN"),
+        current=t("EN", "中文"), lang_name=t("Language", "语言"), sketch=sketch,
+        date=t("Dec 31, 2026", "2026 年 12 月 31 日"),
         theme=t("Toggle light and dark modes", "切换明暗模式"), contents=t("Contents", "文章目录"),
-        nav="\n".join(nav), jump=t("Skip to text", "跳到正文"),
+        nav="\n".join(nav),
         read=t(f"{minutes} min read", f"约 {minutes} 分钟"), cite=t("Cite this post", "引用本文"),
         tools=t("Blog navigation", "博客导航"), repository=t("Code and experiments on GitHub", "GitHub 代码与实验"),
-        author=t("About Run-Ze Fan", "关于作者"), find=t("Search this post", "搜索本文"),
-        no_results=t("No matches", "没有找到匹配的段落"), close=t("Close", "关闭"),
+        author=t("Personal homepage", "个人主页"), close=t("Close", "关闭"),
         zoom=t("Enlarge illustration", "放大插图"), body=body, top=t("Back to top", "回到顶部"),
         source_href=REPO + f"/blob/main/post{suffix}.md",
         license=REPO + "/blob/main/LICENSE-CC-BY-4.0")
@@ -103,9 +106,9 @@ def render(zh, output, revision):
 
 
 if __name__ == "__main__":
-    # Pages serves main at its root. Keep docs/ independently publishable as well.
+    # The gh-pages branch serves docs/. Keep a complete copy at the main branch root.
     version = sha256(b"".join((OUT / "assets" / file).read_bytes()
-                              for file in ("blog.css", "blog.js"))).hexdigest()[:10]
+                              for file in ("blog.css", "blog.js", "mark.svg"))).hexdigest()[:10]
     for directory in (ROOT, OUT):
         for chinese in (False, True):
             render(chinese, directory, version)
